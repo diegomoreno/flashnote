@@ -1,0 +1,117 @@
+# Style guide
+
+How Flashnote looks and sounds, and what to reuse when you add to it. The values live in [`src/style.css`](src/style.css). If this page disagrees with it, the stylesheet is right, so please update this page.
+
+## Principles
+
+- **The note comes first.** The card is the largest thing on the page. Everything else stays quiet.
+- **Color means something.** Green is right, on or chosen. Rust is missed or wrong. Don't use either as decoration.
+- **Never color alone.** Pair green and rust with an icon or words.
+- **Both themes, always.** Check every change in light and dark.
+
+## Color
+
+Use the variable, never the hex value. Each one holds its light and dark value together, in `light-dark()`.
+
+| Variable | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `--ground` | `#e6ede8` | `#0f1813` | The page |
+| `--surface` | `white` | `#1b2720` | Card, buttons, settings, open table |
+| `--muted` | `#cdd9d1` | `#2a3830` | Segmented controls, microphone panel, closed table |
+| `--ink` | `#14211b` | `#e8efea` | Text, the staff, the selected segment, the Next button |
+| `--ink-soft` | `#43544b` | `#b3c2b9` | Subheadings, table headers, notes, key hints |
+| `--ink-faint` | `#55665d` | `#95a69c` | Placeholders and disabled text |
+| `--line` | `#7e9187` | `#6c8076` | Borders of controls, the table header line, tab lines |
+| `--line-soft` | `#dce5df` | `#2e3c34` | Dividers |
+| `--line-disabled` | `#b4c3ba` | `#3d4d44` | Borders of disabled controls |
+| `--green` | `#0b5e45` | `#1a8063` | Right answers, Check, switches that are on, the chosen practice set |
+| `--rust` | `#a33a08` | `#b5470f` | Missed answers and wrong notes, as a fill |
+| `--rust-text` | `#a33a08` | `#ff9d6e` | Rust as text |
+| `--rust-soft` | `#f8dfcf` | `#46281a` | The microphone panel after a wrong note |
+
+- On `--green` and `--rust`, text and icons are white in both themes.
+- On `--ink`, text is `--surface`, because the two swap between themes.
+- Text needs a contrast of at least 4.5:1 in both themes.
+
+The theme follows the system unless the player picks Light or Dark in the settings, which sets `data-theme` on `<html>`.
+
+## Type
+
+[Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque), bundled with the app, with `system-ui` as the fallback. Body text is 16px with a line height of 1.4.
+
+| Text | Size | Weight |
+| --- | --- | --- |
+| Answer choices | 28px | 700 |
+| Typed note name | 26px | 700 |
+| App name | 24px | 700 |
+| Settings headings | 22px | 700 |
+| Your notes heading | 20px. On phones, 19px open and 16px closed | 700 |
+| Messages | 18px | 600, or 700 once there's a result |
+| Next, Show answer and Check | 18px | 700 |
+| Other buttons | 16px | 600 |
+| Switch labels | 16px | 500 |
+| Segments and settings subheadings | 15px | 600 |
+| Notes under the table | 15px | 400 |
+| Key hints | 13px | 500 |
+
+Write sizes in `rem`, so they follow the browser's text size. Numbers in tables use `tabular-nums`, so they line up.
+
+## Layout
+
+| | Phone | Wide, from 768px |
+| --- | --- | --- |
+| Columns | One | The card on the left, the answer on the right |
+| Page padding | 16px | 32px top, 24px sides, 48px bottom |
+| Gap between blocks | 14px | 24px, or 16px within the answer column |
+| Settings | Sheet at the bottom | Panel in the center |
+| Your notes | Closed until opened | Always open |
+
+The content is at most 1080px wide.
+
+**Corners** get rounder as things get bigger: 12px for small buttons, 14px for segmented controls and result messages, 16px for large buttons, 20px for the card and panels, 24px for the settings.
+
+**Touch targets** are at least 44px tall. The main buttons are 56px or taller.
+
+There are no drop shadows. Layers are told apart by their background color.
+
+## Components
+
+Reuse these before you make a new one.
+
+| Component | In the code | Use |
+| --- | --- | --- |
+| Button | `button` | Any action. White with a border |
+| Main button | `#next.primary` | The one next step. Filled with `--ink`, at most one on screen |
+| Segmented control | `.segments` | Two or three choices that are always visible |
+| Switch | `.switch` | A setting that applies right away |
+| Choice grid | `#sets` | Choosing one of many, in the settings |
+| Result | `.correct`, `.wrong` | Marks a message, choice or text box |
+| Microphone panel | `#feedback.mic`, with `.heard` or `.failed` | What the microphone is doing in Play It |
+| Key hint | `kbd` | The shortcut for a control. Hidden on touch screens |
+
+Build them on native elements, such as radio buttons, checkboxes, `<dialog>` and `<details>`. They bring keyboard and screen reader support with them.
+
+Keep the browser's focus ring. The note name box is the exception: its heavy border does that job.
+
+## Icons
+
+Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 to 30px.
+
+- In the page, use an inline `<svg>` with `stroke="currentColor"` and `aria-hidden="true"`.
+- For states set in CSS, add a file to [`src/icons`](src/icons). These can't follow the text color, so their color is fixed in the file.
+
+## Staff and tab
+
+[`src/stave.ts`](src/stave.ts) draws these with VexFlow, using the same color variables.
+
+- The staff is `--ink`. Tab lines are `--line`, so the staff stands out.
+- The note is always in the same place, with or without a sharp or flat.
+- Sharps and flats are written `#` and `b` in text.
+
+## Writing
+
+- Use short, plain sentences: "Listening. Play the note."
+- Say what happened, then what to do: "Heard D5. Try again."
+- Be kind about mistakes: "Not quite.", never "Wrong!"
+- Use sentence case. The answer modes are names, so they keep their capitals: Multiple Choice, Type It, Play It.
+- Name buttons for what they do: "Show answer", "Hear it".

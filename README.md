@@ -25,6 +25,8 @@ npm run build  # type-check and build to dist/
 
 Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.
 
+Before you change how the app looks, read the [style guide](STYLE_GUIDE.md).
+
 ### Show the answer while testing
 
 To see each answer in Play It mode, run this in the browser console. It applies from the next card and stays on until you turn it off.
