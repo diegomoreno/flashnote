@@ -89,6 +89,7 @@ Reuse these before you make a new one.
 | Switch | `.switch` | A setting that applies right away |
 | Choice grid | `#sets` | Choosing one of many, in the settings |
 | Result | `.correct`, `.wrong` | Marks a message or choice |
+| Ruled-out choice | `.ruled-out` | A choice the keys typed so far don't fit. Looks disabled, but can still be clicked |
 | Microphone panel | `#feedback.mic`, with `.heard` or `.failed` | What the microphone is doing in Play It |
 | Key hint | `kbd` | The shortcut for a control. Hidden on touch screens and on screens up to 352px wide, except within a message |
 

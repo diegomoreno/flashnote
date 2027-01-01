@@ -16,7 +16,7 @@ In Name It and Find It, the note plays after you answer, unless you turn off Pla
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. Name It, Find It and Play It each keep their own results, so a note you can name but not find still comes up in Find It. All of this is remembered in your browser until you press Reset, which clears only the mode you're in.
 
-Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Name It, click a note or press its letter, with Shift for its sharp or Control for its flat. In Find It, click a place or press its fret, with 0 for open. Press the string's letter instead if only one choice is on that string. Enter also presses Start and Next. In Play It, press S to show the answer.
+Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Name It, click a note or press its letter, with Shift for its sharp or Control for its flat. In Find It, click a place or press its fret, with 0 for open, or its string's letter. If several choices share that key, the others fade, and the next key decides. Enter also presses Start and Next. In Play It, press S to show the answer.
 
 ## Develop
 

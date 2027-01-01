@@ -49,7 +49,7 @@ document.title += `: ${instrument.name}`;
 
 interface Choice {
   html: string;
-  /** Each presses the choice, unless another choice shares it. */
+  /** Each presses the choice, or narrows the choices to those that share it. */
   keys: string[];
   isCorrect: boolean;
 }
@@ -295,12 +295,20 @@ document.addEventListener('keydown', (e) => {
   }
   if (key === 'T') return tabEl.click();
   if (key === 'H') return hearEl.click();
-  pressChoice(e.shiftKey ? `${key}#` : key);
+  // Some keyboards need Shift to type a fret.
+  pressChoice(mode === 'choice' && e.shiftKey ? `${key}#` : key);
 });
 
 function pressChoice(key: string): void {
-  const matches = choicesEl.querySelectorAll<HTMLButtonElement>(`[data-keys~='${CSS.escape(key)}']`);
+  const buttons = [...choicesEl.querySelectorAll<HTMLButtonElement>('button:enabled')];
+  const matching = buttons.filter((button) => button.dataset.keys!.split(' ').includes(key));
+  const narrowed = matching.filter((button) => !button.classList.contains('ruled-out'));
+  // A key that fits none of the narrowed choices starts over.
+  const matches = narrowed.length ? narrowed : matching;
   if (matches.length === 1) matches[0].click();
+  else if (matches.length) {
+    for (const button of buttons) button.classList.toggle('ruled-out', !matches.includes(button));
+  }
 }
 
 modesEl.addEventListener('change', (e) => {

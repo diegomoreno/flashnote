@@ -86,10 +86,14 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+.ruled-out {
   border-color: var(--line-disabled);
   background: transparent;
   color: var(--ink-faint);
+}
+
+button:disabled {
   opacity: 1;
   cursor: default;
 }

@@ -106,6 +106,39 @@ test('picks an open string by its letter in Find It', async ({ page }) => {
   await expect(page.locator('#choices button', { hasText: 'A string' })).toHaveClass(/correct|wrong/);
 });
 
+/** Always deals the set's lowest note, as the first choice. */
+async function dealLowest(page: Page, set: string): Promise<void> {
+  await page.addInitScript((name) => {
+    Math.random = () => 0;
+    localStorage.setItem('flashnote.set', name);
+  }, set);
+}
+
+for (const keys of ['1g', 'g1']) {
+  test(`narrows down places that share a fret and a string with ${keys}`, async ({ page }) => {
+    await dealLowest(page, 'Sharps');
+    await open(page);
+    await page.getByLabel('Find It').check();
+    await next(page).click();
+    const buttons = page.locator('#choices button');
+    await expect(buttons).toHaveText([/Fret 1 *G/, /Fret 3 *G/, /Fret 6 *G/, /Fret 1 *D/]);
+    for (const key of keys) await page.keyboard.press(key);
+    await expect(buttons.first()).toHaveClass('correct');
+  });
+}
+
+test('takes a fret typed with Shift in Find It', async ({ page }) => {
+  await dealLowest(page, 'G string');
+  await open(page);
+  await page.getByLabel('Find It').check();
+  await next(page).click();
+  // As on a French keyboard, which Playwright can't imitate.
+  await page.evaluate(() =>
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '1', shiftKey: true, bubbles: true })),
+  );
+  await expect(page.locator('#choices button', { hasText: 'Fret 1' })).toHaveClass('wrong');
+});
+
 test('makes messages bold only once there is a result', async ({ page }) => {
   await open(page);
   const message = feedback(page).locator('strong');
