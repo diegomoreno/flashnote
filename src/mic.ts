@@ -72,17 +72,21 @@ export function openMic(): Promise<MediaStream> {
 export async function listen(signal: AbortSignal, onMidi: (midi: number) => void): Promise<void> {
   const stream = await openMic();
   const context = new AudioContext();
+  // Not left to read(), which the browser pauses while the page is hidden.
+  function release(): void {
+    stream.getTracks().forEach((track) => track.stop());
+    context.close();
+  }
+  if (signal.aborted) return release();
+  signal.addEventListener('abort', release);
+
   const analyser = new AnalyserNode(context, { fftSize: FRAME_SIZE });
   context.createMediaStreamSource(stream).connect(analyser);
 
   const frame = new Float32Array(FRAME_SIZE);
   const detectPluck = createPluckDetector();
   function read(): void {
-    if (signal.aborted) {
-      stream.getTracks().forEach((track) => track.stop());
-      context.close();
-      return;
-    }
+    if (signal.aborted) return;
     analyser.getFloatTimeDomainData(frame);
     const midi = detectPluck(frame, context.sampleRate, performance.now());
     if (midi !== undefined) onMidi(midi);
