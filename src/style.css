@@ -121,9 +121,8 @@ button:disabled,
   color: inherit;
 }
 
-/* Leaves the header clear */
 #settings::backdrop {
-  background: linear-gradient(transparent 4.5rem, light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6)) 4.5rem);
+  background: light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6));
 }
 
 #settings > div,
