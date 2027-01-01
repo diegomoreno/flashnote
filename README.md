@@ -12,7 +12,7 @@ In Multiple Choice and Type It, the note plays after you answer. Press H to hear
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
-Covers first position, G3 to B5. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Next and Show answer.
+Covers first position, G3 to B5. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Next. In Play It, press S to show the answer.
 
 ## Develop
 
