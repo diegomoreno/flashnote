@@ -1,9 +1,10 @@
 import { NATURALS, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
-import { loadWeights, saveWeights } from './progress';
-import { choices, nextNote, updateWeights } from './quiz';
+import { loadResults, loadWeights, saveResults, saveWeights } from './progress';
+import { choices, nextNote, updateResults, updateWeights } from './quiz';
 import { drawNote } from './stave';
+import { drawTracker } from './tracker';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
@@ -12,7 +13,7 @@ const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
 const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
 const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
-const scoreEl = document.querySelector<HTMLParagraphElement>('#score')!;
+const trackerEl = document.querySelector<HTMLDetailsElement>('#tracker')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 
 // Long enough to read where the note is before the next card.
@@ -25,12 +26,13 @@ let answered = false;
 let timer = 0;
 let note: Note;
 let weights = loadWeights();
-let correct = 0;
-let total = 0;
+let results = loadResults();
+let wrongTries = 0;
 
 function showCard(): void {
   clearTimeout(timer);
   answered = false;
+  wrongTries = 0;
   note = nextNote(NATURALS, weights, note);
   drawNote(staveEl, note);
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
@@ -46,6 +48,11 @@ function showCard(): void {
 /** Testing aid, set from the browser console with `localStorage.showAnswer = true`. */
 function showsAnswer(): boolean {
   return localStorage.getItem('showAnswer') === 'true';
+}
+
+function showTracker(): void {
+  trackerEl.hidden = Object.keys(results).length === 0;
+  drawTracker(trackerEl.querySelector('tbody')!, NATURALS, results);
 }
 
 function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
@@ -107,6 +114,7 @@ function hear(midi: number): void {
     finish(true);
     timer = setTimeout(showCard, NEXT_CARD_MS);
   } else {
+    wrongTries++; // added to the tracker once answered, so it doesn't give the note away
     showFeedback(`Heard ${midiName(midi)}. Try again.`, 'wrong');
   }
 }
@@ -132,16 +140,16 @@ function answer(name: string): void {
   nextEl.focus();
 }
 
-/** Scores the card and shows the answer. */
+/** Records the result and shows the answer. */
 function finish(isCorrect: boolean): void {
   answered = true;
-  total++;
-  if (isCorrect) correct++;
   weights = updateWeights(weights, note, isCorrect);
   saveWeights(weights);
+  results = updateResults(results, note, isCorrect, wrongTries);
+  saveResults(results);
+  showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
-  scoreEl.textContent = `${correct} of ${total} correct`;
   nextEl.textContent = 'Next';
   nextEl.hidden = false;
 }
@@ -175,6 +183,8 @@ nextEl.addEventListener('click', () => {
   if (answered) showCard();
   else finish(false);
 });
+
+showTracker();
 
 // VexFlow measures glyphs as it draws, so the music font has to be loaded first.
 await document.fonts.load('30px Bravura');

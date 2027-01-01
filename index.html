@@ -9,10 +9,7 @@
   </head>
   <body>
     <main>
-      <header>
-        <h1>Flashnote</h1>
-        <p id="score"></p>
-      </header>
+      <h1>Flashnote</h1>
       <fieldset id="modes" aria-label="Answer by">
         <label><input type="radio" name="mode" value="choice" checked /> Choosing</label>
         <label><input type="radio" name="mode" value="text" /> Typing</label>
@@ -35,6 +32,22 @@
       </form>
       <p id="feedback" role="status"></p>
       <button id="next" type="button">Next</button>
+      <details id="tracker" open hidden>
+        <summary>Your notes</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Note</th>
+              <th scope="col">Seen</th>
+              <th scope="col">Right</th>
+              <th scope="col">Missed</th>
+              <th scope="col">Wrong tries</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p>Wrong tries are other notes you played while looking for this one.</p>
+      </details>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -17,6 +17,29 @@ export function updateWeights(weights: Weights, note: Note, isCorrect: boolean):
   return updated > 1 ? { ...rest, [fullName(note)]: updated } : rest;
 }
 
+/** Results for one note. Wrong tries are other notes played while looking for it. */
+export interface Result {
+  right: number;
+  missed: number;
+  wrongTries: number;
+}
+
+/** Results by full note name. Notes that haven't been answered aren't listed. */
+export type Results = Record<string, Result>;
+
+/** The results after answering a note. */
+export function updateResults(results: Results, note: Note, isCorrect: boolean, wrongTries: number): Results {
+  const old = results[fullName(note)] ?? { right: 0, missed: 0, wrongTries: 0 };
+  return {
+    ...results,
+    [fullName(note)]: {
+      right: old.right + (isCorrect ? 1 : 0),
+      missed: old.missed + (isCorrect ? 0 : 1),
+      wrongTries: old.wrongTries + wrongTries,
+    },
+  };
+}
+
 /** A random note that differs from the previous one, favoring higher weights. */
 export function nextNote(notes: Note[], weights: Weights, previous?: Note): Note {
   const weightOf = (note: Note) => weights[fullName(note)] ?? 1;

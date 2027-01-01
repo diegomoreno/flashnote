@@ -1,12 +1,29 @@
-import type { Weights } from './quiz';
+import type { Results, Weights } from './quiz';
 
 // Prefixed because every GitHub Pages site of one user shares the same storage.
-const KEY = 'flashnote.weights';
+const WEIGHTS_KEY = 'flashnote.weights';
+const RESULTS_KEY = 'flashnote.results';
 
 export function loadWeights(): Weights {
-  return JSON.parse(localStorage.getItem(KEY) ?? '{}');
+  return load(WEIGHTS_KEY);
 }
 
 export function saveWeights(weights: Weights): void {
-  localStorage.setItem(KEY, JSON.stringify(weights));
+  save(WEIGHTS_KEY, weights);
+}
+
+export function loadResults(): Results {
+  return load(RESULTS_KEY);
+}
+
+export function saveResults(results: Results): void {
+  save(RESULTS_KEY, results);
+}
+
+function load<T>(key: string): Record<string, T> {
+  return JSON.parse(localStorage.getItem(key) ?? '{}');
+}
+
+function save(key: string, value: object): void {
+  localStorage.setItem(key, JSON.stringify(value));
 }

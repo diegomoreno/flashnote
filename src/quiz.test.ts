@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { NATURALS } from './mandolin';
 import { fullName, noteName } from './note';
-import { choices, nextNote, updateWeights } from './quiz';
+import { choices, nextNote, updateResults, updateWeights } from './quiz';
 
 // Both functions are random, so repeat each check.
 const RUNS = 100;
@@ -46,4 +46,15 @@ test('three right answers bring a missed note back to normal', () => {
   for (let i = 0; i < 3; i++) weights = updateWeights(weights, note, true);
   expect(weights).toEqual({ A4: 2 });
   expect(updateWeights(weights, note, true)).toEqual({ A4: 2 });
+});
+
+test('adds up results for each note', () => {
+  const [g, a] = NATURALS;
+  let results = updateResults({}, g, true, 2);
+  results = updateResults(results, g, false, 1);
+  results = updateResults(results, a, true, 0);
+  expect(results).toEqual({
+    G3: { right: 1, missed: 1, wrongTries: 3 },
+    A3: { right: 1, missed: 0, wrongTries: 0 },
+  });
 });
