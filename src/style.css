@@ -74,15 +74,11 @@ h1 {
   line-height: 1.15;
 }
 
-button,
-#name {
+button {
   font: inherit;
   color: inherit;
   border: 1px solid var(--line);
   background: var(--surface);
-}
-
-button {
   min-height: 2.75rem;
   padding: 0 1.125rem;
   border-radius: 0.75rem;
@@ -90,8 +86,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled,
-#name:disabled {
+button:disabled {
   border-color: var(--line-disabled);
   background: transparent;
   color: var(--ink-faint);
