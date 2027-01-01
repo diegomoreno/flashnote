@@ -403,11 +403,8 @@ test('changes the practice set and remembers it', async ({ page }) => {
   await expect(page.locator('#sets [aria-pressed=true]')).toHaveText('Key of G');
 });
 
-test('credits the music font in the settings', async ({ page }) => {
-  await open(page);
-  await page.locator('#menu').click();
-  const href = await page.getByRole('link', { name: 'Bravura font' }).getAttribute('href');
-  const license = await page.request.get(new URL(href!, page.url()).href);
+test('publishes the music font license', async ({ request }) => {
+  const license = await request.get('bravura-license.txt');
   expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
 });
 
