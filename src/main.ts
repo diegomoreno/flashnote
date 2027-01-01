@@ -261,7 +261,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
-    if (!handled && (answered || !running)) nextEl.click();
+    if (!handled && (answered || !running)) {
+      e.preventDefault(); // or it would also submit the text box, which has just been focused
+      nextEl.click();
+    }
     return;
   }
   if (e.key === 'Escape') {

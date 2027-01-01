@@ -99,3 +99,11 @@ test("starts when the text font can't load", async ({ page }) => {
   await open(page);
   await expect(page.locator('#stave svg')).toBeVisible();
 });
+
+test("doesn't check an empty answer when Enter starts Type It", async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Type It').check();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('Note name')).toBeFocused();
+  await expect(feedback(page)).toHaveText('Which note is this?');
+});
