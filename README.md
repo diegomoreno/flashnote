@@ -30,8 +30,8 @@ Pushing to `main` tests, builds and deploys the site to GitHub Pages.
 To see each answer in Play It mode, run this in the browser console. It applies from the next card and stays on until you turn it off.
 
 ```js
-localStorage.showAnswer = true
-delete localStorage.showAnswer // turn off
+localStorage['flashnote.showAnswer'] = true
+delete localStorage['flashnote.showAnswer'] // turn off
 ```
 
 ## Roadmap

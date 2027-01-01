@@ -5,6 +5,7 @@ const PROGRESS_KEY = 'flashnote.progress';
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
 const AUTOPLAY_KEY = 'flashnote.autoplay';
+const SHOW_ANSWER_KEY = 'flashnote.showAnswer';
 
 export function loadProgress(): Progress {
   const saved = localStorage.getItem(PROGRESS_KEY);
@@ -39,4 +40,9 @@ export function loadAutoplay(): boolean {
 
 export function saveAutoplay(play: boolean): void {
   localStorage.setItem(AUTOPLAY_KEY, String(play));
+}
+
+/** Testing aid that's only set from the browser console. See the README. */
+export function loadShowAnswer(): boolean {
+  return localStorage.getItem(SHOW_ANSWER_KEY) === 'true';
 }

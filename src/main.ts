@@ -9,6 +9,7 @@ import {
   loadAutoplay,
   loadProgress,
   loadSet,
+  loadShowAnswer,
   loadShowTab,
   saveAutoplay,
   saveProgress,
@@ -53,7 +54,7 @@ function showCard(): void {
   shownAt = performance.now();
   note = nextNote(NOTE_SETS[setEl.value].notes, progress.weights, note);
   drawCard();
-  hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
+  hintEl.textContent = mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   choicesEl.replaceChildren();
@@ -61,11 +62,6 @@ function showCard(): void {
   if (mode === 'text') showTyped();
   else if (mode === 'choice') showChoices();
   else showListener();
-}
-
-/** Testing aid, set from the browser console with `localStorage.showAnswer = true`. */
-function showsAnswer(): boolean {
-  return localStorage.getItem('showAnswer') === 'true';
 }
 
 function drawCard(): void {
