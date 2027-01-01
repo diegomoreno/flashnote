@@ -15,6 +15,8 @@ npm test       # run unit tests
 npm run build  # type-check and build to dist/
 ```
 
+Pushing to `main` tests, builds and deploys the site to GitHub Pages.
+
 ### Show the answer while testing
 
 To see each answer in Playing mode, run this in the browser console. It applies from the next card and stays on until you turn it off.
