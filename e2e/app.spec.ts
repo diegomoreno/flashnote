@@ -217,6 +217,20 @@ for (const progress of ['{}', 'not JSON']) {
   });
 }
 
+test('works when the browser blocks storage', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Access is denied for this document.', 'SecurityError');
+      },
+    });
+  });
+  await open(page);
+  await next(page).click();
+  await page.locator('#choices button').first().click();
+  expect(await seen(page)).toBe(1);
+});
+
 // The narrowest phones, and just above the width where the buttons lose their icon and key hints.
 for (const width of [320, 353]) {
   test(`fits the buttons on a ${width}px screen`, async ({ page }) => {
