@@ -1,19 +1,20 @@
 @import '@fontsource-variable/bricolage-grotesque';
 
 :root {
-  --ground: light-dark(#e6ede8, #0f1813);
-  --surface: light-dark(white, #1b2720);
-  --muted: light-dark(#cdd9d1, #2a3830);
-  --ink: light-dark(#14211b, #e8efea);
-  --ink-soft: light-dark(#43544b, #b3c2b9);
-  --ink-faint: light-dark(#55665d, #95a69c);
-  --line: light-dark(#7e9187, #6c8076);
-  --line-soft: light-dark(#dce5df, #2e3c34);
-  --line-disabled: light-dark(#b4c3ba, #3d4d44);
-  --green: light-dark(#0b5e45, #1a8063);
-  --rust: light-dark(#a33a08, #b5470f);
-  --rust-text: light-dark(#a33a08, #ff9d6e);
-  --rust-soft: light-dark(#f8dfcf, #46281a);
+  --ground: light-dark(#e6ede8, #141516);
+  --surface: light-dark(white, #1f2022);
+  --muted: light-dark(#cdd9d1, #2e3033);
+  --ink: light-dark(#14211b, #f1f0ec);
+  --ink-soft: light-dark(#43544b, #bfc0bd);
+  --ink-faint: light-dark(#55665d, #a0a29f);
+  --line: light-dark(#7e9187, #7f8280);
+  --line-soft: light-dark(#dce5df, #313336);
+  --line-disabled: light-dark(#b4c3ba, #46494c);
+  --off: light-dark(#6b7d74, #7f8280);
+  --green: light-dark(#0b5e45, #0f8560);
+  --rust: light-dark(#a33a08, #c4450f);
+  --rust-text: light-dark(#a33a08, #ffa583);
+  --rust-soft: light-dark(#f8dfcf, #4a2119);
 
   color-scheme: light dark;
   background: var(--ground);
@@ -274,7 +275,7 @@ button:disabled,
   margin: 0;
   padding: 3px;
   border-radius: 1rem;
-  background: #6b7d74;
+  background: var(--off);
   appearance: none;
   cursor: inherit;
 }

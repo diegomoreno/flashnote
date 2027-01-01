@@ -15,19 +15,20 @@ Use the variable, never the hex value. Each one holds its light and dark value t
 
 | Variable | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--ground` | `#e6ede8` | `#0f1813` | The page |
-| `--surface` | `white` | `#1b2720` | Card, buttons, settings, open table |
-| `--muted` | `#cdd9d1` | `#2a3830` | Segmented controls, microphone panel, closed table |
-| `--ink` | `#14211b` | `#e8efea` | Text, the staff, the selected segment, the Next button |
-| `--ink-soft` | `#43544b` | `#b3c2b9` | Subheadings, table headers, notes, key hints |
-| `--ink-faint` | `#55665d` | `#95a69c` | Placeholders and disabled text |
-| `--line` | `#7e9187` | `#6c8076` | Borders of controls, the table header line, tab lines |
-| `--line-soft` | `#dce5df` | `#2e3c34` | Dividers |
-| `--line-disabled` | `#b4c3ba` | `#3d4d44` | Borders of disabled controls |
-| `--green` | `#0b5e45` | `#1a8063` | Right answers, Check, switches that are on, the chosen practice set |
-| `--rust` | `#a33a08` | `#b5470f` | Missed answers and wrong notes, as a fill |
-| `--rust-text` | `#a33a08` | `#ff9d6e` | Rust as text |
-| `--rust-soft` | `#f8dfcf` | `#46281a` | The microphone panel after a wrong note |
+| `--ground` | `#e6ede8` | `#141516` | The page |
+| `--surface` | `white` | `#1f2022` | Card, buttons, settings, open table |
+| `--muted` | `#cdd9d1` | `#2e3033` | Segmented controls, microphone panel, closed table |
+| `--ink` | `#14211b` | `#f1f0ec` | Text, the staff, the selected segment, the Next button |
+| `--ink-soft` | `#43544b` | `#bfc0bd` | Subheadings, table headers, notes, key hints |
+| `--ink-faint` | `#55665d` | `#a0a29f` | Placeholders and disabled text |
+| `--line` | `#7e9187` | `#7f8280` | Borders of controls, the table header line, tab lines |
+| `--line-soft` | `#dce5df` | `#313336` | Dividers |
+| `--line-disabled` | `#b4c3ba` | `#46494c` | Borders of disabled controls |
+| `--off` | `#6b7d74` | `#7f8280` | Switches that are off |
+| `--green` | `#0b5e45` | `#0f8560` | Right answers, Check, switches that are on, the chosen practice set |
+| `--rust` | `#a33a08` | `#c4450f` | Missed answers and wrong notes, as a fill |
+| `--rust-text` | `#a33a08` | `#ffa583` | Rust as text |
+| `--rust-soft` | `#f8dfcf` | `#4a2119` | The microphone panel after a wrong note |
 
 - On `--green` and `--rust`, text and icons are white in both themes.
 - On `--ink`, text is `--surface`, because the two swap between themes.
