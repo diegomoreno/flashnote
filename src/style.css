@@ -46,11 +46,6 @@ h1 {
   border: 0;
 }
 
-#modes legend {
-  float: left;
-  padding: 0;
-}
-
 #typed {
   display: flex;
   gap: 0.5rem;

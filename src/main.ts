@@ -1,5 +1,6 @@
 import { NATURALS, position } from './mandolin';
-import { noteName, parseName, type Note } from './note';
+import { listen } from './mic';
+import { midiName, noteName, parseName, type Note } from './note';
 import { choices, nextNote } from './quiz';
 import { drawNote } from './stave';
 
@@ -13,6 +14,8 @@ const scoreEl = document.querySelector<HTMLParagraphElement>('#score')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 
 let mode = 'choice';
+let mic = new AbortController();
+let micStatus = '';
 let note: Note;
 let correct = 0;
 let total = 0;
@@ -21,10 +24,11 @@ function showCard(): void {
   note = nextNote(NATURALS, note);
   drawNote(staveEl, note);
   feedbackEl.textContent = '';
-  nextEl.hidden = true;
+  nextEl.hidden = mode !== 'mic';
   choicesEl.replaceChildren();
   typedEl.hidden = mode !== 'text';
   if (mode === 'text') showTyped();
+  else if (mode === 'mic') feedbackEl.textContent = micStatus;
   else showChoices();
 }
 
@@ -52,6 +56,34 @@ function setTypedDisabled(disabled: boolean): void {
   for (const el of typedEl.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')) {
     el.disabled = disabled;
   }
+}
+
+/** Shows what the microphone hears. Playing isn't scored yet. */
+async function startMic(): Promise<void> {
+  mic = new AbortController();
+  const { signal } = mic;
+  setMicStatus('Waiting for the microphone…');
+  try {
+    await listen(signal, (midi) => {
+      feedbackEl.textContent = `Heard: ${midiName(midi)}`;
+    });
+    if (!signal.aborted) setMicStatus('Listening. Play the note.');
+  } catch (error) {
+    console.error(error);
+    if (!signal.aborted) setMicStatus(micProblem(error));
+  }
+}
+
+function setMicStatus(text: string): void {
+  micStatus = text;
+  feedbackEl.textContent = text;
+}
+
+function micProblem(error: unknown): string {
+  const name = error instanceof Error ? error.name : '';
+  if (name === 'NotAllowedError') return 'Microphone blocked. Allow it in your browser, then reload the page.';
+  if (name === 'NotFoundError') return 'No microphone found.';
+  return "Couldn't start the microphone.";
 }
 
 function answer(name: string): void {
@@ -92,7 +124,9 @@ typedEl.addEventListener('submit', (e) => {
 
 modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value;
+  mic.abort();
   showCard();
+  if (mode === 'mic') startMic();
 });
 
 nextEl.addEventListener('click', showCard);
