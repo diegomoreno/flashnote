@@ -110,6 +110,13 @@ button:disabled,
   padding: 0 0.625rem 0 0.875rem;
 }
 
+/* Too narrow for the app name, the longest practice set and the icon */
+@media (max-width: 22rem) {
+  #menu svg:first-child {
+    display: none;
+  }
+}
+
 /* While the menu is open */
 #menu:has(+ [open]) {
   border-color: var(--ink);
@@ -510,8 +517,8 @@ kbd,
   color: var(--ink-soft);
 }
 
-/* Shows the shortcuts, except on touch screens. */
-@media (any-pointer: fine) {
+/* Shows the shortcuts, except on touch screens and where they don't fit. */
+@media (any-pointer: fine) and (width > 22rem) {
   kbd,
   #next:not(.primary)::after {
     display: inline;

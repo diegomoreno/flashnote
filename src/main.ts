@@ -39,7 +39,7 @@ const stopEl = document.querySelector<HTMLButtonElement>('#stop')!;
 const NEXT_CARD_MS = 1500;
 
 const ASK = 'Which note is this?';
-const hasKeyboard = matchMedia('(any-pointer: fine)'); // as in style.css
+const hasKeyboard = matchMedia('(any-pointer: fine)');
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
 const instrument = mandolin;
