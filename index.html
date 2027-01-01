@@ -6,7 +6,11 @@
     <title>Flashnote</title>
     <script>
       // Runs before the page is drawn, so it doesn't flash the other theme. The key is from storage.ts.
-      document.documentElement.dataset.theme = localStorage.getItem('flashnote.theme') ?? 'system';
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('flashnote.theme') ?? 'system';
+      } catch {
+        // Storage is blocked, so the theme follows the system.
+      }
     </script>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />

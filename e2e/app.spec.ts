@@ -253,6 +253,8 @@ test('shows the answer in Play It with S', async ({ page }) => {
 });
 
 test('works when the browser blocks storage', async ({ page }) => {
+  const errors: Error[] = [];
+  page.on('pageerror', (error) => errors.push(error));
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
       get() {
@@ -264,6 +266,7 @@ test('works when the browser blocks storage', async ({ page }) => {
   await next(page).click();
   await page.locator('#choices button').first().click();
   expect(await seen(page)).toBe(1);
+  expect(errors).toEqual([]);
 });
 
 // The narrowest phones, and just above the width where the buttons lose their icon and key hints.
