@@ -45,6 +45,18 @@ test('ignores the microphone until the last sound ends', async () => {
   expect(statuses).toEqual(['waiting', 'listening', 'playing', 'playing', 'listening']);
 });
 
+test('ignores a sound that began before the microphone started', async () => {
+  const { listener, heard, statuses, pluck } = setUp(Promise.resolve());
+  listener.ignoreFor(1000);
+  vi.advanceTimersByTime(400);
+  await listener.start();
+  pluck(55);
+  vi.advanceTimersByTime(600);
+  pluck(62);
+  expect(heard).toEqual([62]);
+  expect(statuses).toEqual(['waiting', 'playing', 'listening']);
+});
+
 test('keeps the reason the microphone failed', async () => {
   const { listener } = setUp(Promise.reject(new DOMException('', 'NotAllowedError')));
   expect(await listener.start()).toBe(false);

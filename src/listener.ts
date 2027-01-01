@@ -6,10 +6,10 @@ export type ListenerState =
 
 export interface Listener {
   readonly state: ListenerState;
-  /** Resolves to whether it's now listening. It isn't if the microphone failed or was stopped first. */
+  /** Resolves to whether the microphone started. It didn't if it failed or was stopped first. */
   start(): Promise<boolean>;
   stop(): void;
-  /** Ignores the microphone for a while, because the app itself is playing a note. */
+  /** Ignores the microphone for a while, even if it starts later, because the app itself is playing a note. */
   ignoreFor(ms: number): void;
 }
 
@@ -18,10 +18,18 @@ export function createListener(onMidi: (midi: number) => void, onChange: () => v
   let state: ListenerState = { status: 'off' };
   let mic = new AbortController();
   let timer = 0;
+  let quietAt = 0; // when the app's own note ends
 
   function change(next: ListenerState): void {
     state = next;
     onChange();
+  }
+
+  function resume(): void {
+    clearTimeout(timer);
+    const ms = quietAt - performance.now();
+    if (ms > 0) timer = setTimeout(() => change({ status: 'listening' }), ms);
+    change({ status: ms > 0 ? 'playing' : 'listening' });
   }
 
   function stop(): void {
@@ -44,7 +52,7 @@ export function createListener(onMidi: (midi: number) => void, onChange: () => v
           if (state.status === 'listening') onMidi(midi);
         });
         if (signal.aborted) return false;
-        change({ status: 'listening' });
+        resume();
         return true;
       } catch (error) {
         console.error(error);
@@ -54,10 +62,8 @@ export function createListener(onMidi: (midi: number) => void, onChange: () => v
     },
     stop,
     ignoreFor(ms) {
-      if (state.status !== 'listening' && state.status !== 'playing') return;
-      clearTimeout(timer);
-      timer = setTimeout(() => change({ status: 'listening' }), ms);
-      change({ status: 'playing' });
+      quietAt = performance.now() + ms;
+      if (state.status === 'listening' || state.status === 'playing') resume();
     },
   };
 }
