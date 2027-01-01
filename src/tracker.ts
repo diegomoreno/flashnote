@@ -11,7 +11,11 @@ export function drawTracker(body: HTMLTableSectionElement, notes: Note[], result
     const { right, missed, wrongTries, times } = result;
     const time = times.length ? `${median(times).toFixed(1)}s` : '–';
     const row = body.insertRow();
-    for (const value of [name, right + missed, right, missed, wrongTries, time]) {
+    const header = document.createElement('th');
+    header.scope = 'row';
+    header.textContent = name;
+    row.append(header);
+    for (const value of [right + missed, right, missed, wrongTries, time]) {
       row.insertCell().textContent = String(value);
     }
     row.cells[3].classList.toggle('has-misses', missed > 0);
