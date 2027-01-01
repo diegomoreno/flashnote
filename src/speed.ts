@@ -3,9 +3,6 @@ const SLOW_RATIO = 1.5;
 const RECENT = 20;
 const MIN_ANSWERS = 5; // too few to know what's typical before this
 
-/** Recent answer times in seconds, by answer mode. Playing takes longer than clicking. */
-export type Pace = Record<string, number[]>;
-
 /** Adds a time to a list, keeping only the latest ones. */
 export function addTime(times: number[] = [], seconds: number, keep = RECENT): number[] {
   return [...times, seconds].slice(-keep);

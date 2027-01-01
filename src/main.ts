@@ -1,24 +1,20 @@
 import { createListener } from './listener';
 import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
+import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
+import { accidentalChoices, choices, nextNote } from './quiz';
+import { playNote } from './sound';
+import { drawNote } from './stave';
 import {
   loadAutoplay,
-  loadPace,
-  loadResults,
+  loadProgress,
   loadSet,
   loadShowTab,
-  loadWeights,
   saveAutoplay,
-  savePace,
-  saveResults,
+  saveProgress,
   saveSet,
   saveShowTab,
-  saveWeights,
-} from './progress';
-import { accidentalChoices, choices, nextNote, updateResults, updateWeights } from './quiz';
-import { playNote } from './sound';
-import { addTime, isSlow } from './speed';
-import { drawNote } from './stave';
+} from './storage';
 import { drawTracker } from './tracker';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
@@ -40,13 +36,11 @@ const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 // Long enough to read where the note is before the next card.
 const NEXT_CARD_MS = 1500;
 
-let mode = 'choice';
+let mode: Mode = 'choice';
 let answered = false;
 let nextCardTimer = 0;
 let note: Note;
-let weights = loadWeights();
-let results = loadResults();
-let pace = loadPace();
+let progress = loadProgress();
 let wrongTries = 0;
 let shownAt = 0;
 
@@ -57,7 +51,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  note = nextNote(NOTE_SETS[setEl.value].notes, weights, note);
+  note = nextNote(NOTE_SETS[setEl.value].notes, progress.weights, note);
   drawCard();
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
@@ -82,8 +76,8 @@ function drawCard(): void {
 }
 
 function showTracker(): void {
-  trackerEl.hidden = Object.keys(results).length === 0;
-  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, results);
+  trackerEl.hidden = Object.keys(progress.results).length === 0;
+  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, progress.results);
 }
 
 function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
@@ -171,15 +165,8 @@ function finish(isCorrect: boolean): void {
   clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
-  const slow = isSlow(seconds, pace[mode]);
-  if (isCorrect) {
-    pace = { ...pace, [mode]: addTime(pace[mode], seconds) };
-    savePace(pace);
-  }
-  weights = updateWeights(weights, note, isCorrect ? (slow ? 'slow' : 'right') : 'missed');
-  saveWeights(weights);
-  results = updateResults(results, note, isCorrect, wrongTries, seconds);
-  saveResults(results);
+  progress = recordAnswer(progress, { note, mode, isCorrect, wrongTries, seconds });
+  saveProgress(progress);
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
@@ -219,7 +206,7 @@ typedEl.addEventListener('submit', (e) => {
 });
 
 modesEl.addEventListener('change', (e) => {
-  mode = (e.target as HTMLInputElement).value;
+  mode = (e.target as HTMLInputElement).value as Mode;
   listener.stop();
   autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
   showCard();
@@ -248,12 +235,8 @@ hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 
 resetEl.addEventListener('click', () => {
   if (!confirm("Clear the results for all notes? This can't be undone.")) return;
-  results = {};
-  weights = {};
-  pace = {};
-  savePace(pace);
-  saveResults(results);
-  saveWeights(weights);
+  progress = NO_PROGRESS;
+  saveProgress(progress);
   showTracker();
 });
 

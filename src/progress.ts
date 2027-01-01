@@ -1,68 +1,79 @@
-import type { Results, Weights } from './quiz';
-import type { Pace } from './speed';
+import { fullName, type Note } from './note';
+import { addTime, isSlow } from './speed';
 
-// Prefixed because every GitHub Pages site of one user shares the same storage.
-const WEIGHTS_KEY = 'flashnote.weights';
-const RESULTS_KEY = 'flashnote.results';
-const PACE_KEY = 'flashnote.pace';
-const SET_KEY = 'flashnote.set';
-const TAB_KEY = 'flashnote.tab';
-const AUTOPLAY_KEY = 'flashnote.autoplay';
+export type Mode = 'choice' | 'text' | 'mic';
 
-export function loadWeights(): Weights {
-  return load(WEIGHTS_KEY);
+/** How likely each note is to come up, by full name. Notes that aren't listed have a weight of 1. */
+export type Weights = Record<string, number>;
+
+/** Results for one note. Wrong tries are other notes played while looking for it. */
+export interface Result {
+  right: number;
+  missed: number;
+  wrongTries: number;
+  /** Seconds taken by the latest right answers. */
+  times: number[];
 }
 
-export function saveWeights(weights: Weights): void {
-  save(WEIGHTS_KEY, weights);
+/** Results by full note name. Notes that haven't been answered aren't listed. */
+export type Results = Record<string, Result>;
+
+/** Everything remembered about the player's answers. */
+export interface Progress {
+  weights: Weights;
+  results: Results;
+  /** Seconds taken by recent right answers, by mode. Playing takes longer than clicking. */
+  pace: Partial<Record<Mode, number[]>>;
 }
 
-export function loadResults(): Results {
-  return load(RESULTS_KEY);
+export const NO_PROGRESS: Progress = { weights: {}, results: {}, pace: {} };
+
+export interface Answer {
+  note: Note;
+  mode: Mode;
+  isCorrect: boolean;
+  wrongTries: number;
+  seconds: number;
 }
 
-export function saveResults(results: Results): void {
-  save(RESULTS_KEY, results);
+/** The progress after answering a card. */
+export function recordAnswer({ weights, results, pace }: Progress, answer: Answer): Progress {
+  const { note, mode, isCorrect, seconds } = answer;
+  const slow = isSlow(seconds, pace[mode]);
+  return {
+    weights: updateWeights(weights, note, isCorrect ? (slow ? 'slow' : 'right') : 'missed'),
+    results: updateResults(results, answer),
+    pace: isCorrect ? { ...pace, [mode]: addTime(pace[mode], seconds) } : pace,
+  };
 }
 
-export function loadPace(): Pace {
-  return load(PACE_KEY);
+// A missed note is this many times as likely to come up. Each right answer lowers that by one.
+const MISSED_WEIGHT = 4;
+// A right but slow answer doesn't lower it below this.
+const SLOW_WEIGHT = 2;
+
+export type Outcome = 'right' | 'slow' | 'missed';
+
+/** The weights after answering a note. */
+export function updateWeights(weights: Weights, note: Note, outcome: Outcome): Weights {
+  const { [fullName(note)]: weight = 1, ...rest } = weights;
+  const lowered = Math.max(weight - 1, outcome === 'slow' ? SLOW_WEIGHT : 1);
+  const updated = outcome === 'missed' ? MISSED_WEIGHT : lowered;
+  return updated > 1 ? { ...rest, [fullName(note)]: updated } : rest;
 }
 
-export function savePace(pace: Pace): void {
-  save(PACE_KEY, pace);
-}
+// Few enough that the time shown follows recent progress.
+const TIMES_PER_NOTE = 5;
 
-/** The name of the chosen note set, if one was saved. */
-export function loadSet(): string | null {
-  return localStorage.getItem(SET_KEY);
-}
-
-export function saveSet(name: string): void {
-  localStorage.setItem(SET_KEY, name);
-}
-
-export function loadShowTab(): boolean {
-  return localStorage.getItem(TAB_KEY) === 'true';
-}
-
-export function saveShowTab(show: boolean): void {
-  localStorage.setItem(TAB_KEY, String(show));
-}
-
-/** On unless it was turned off. */
-export function loadAutoplay(): boolean {
-  return localStorage.getItem(AUTOPLAY_KEY) !== 'false';
-}
-
-export function saveAutoplay(play: boolean): void {
-  localStorage.setItem(AUTOPLAY_KEY, String(play));
-}
-
-function load<T>(key: string): Record<string, T> {
-  return JSON.parse(localStorage.getItem(key) ?? '{}');
-}
-
-function save(key: string, value: object): void {
-  localStorage.setItem(key, JSON.stringify(value));
+function updateResults(results: Results, { note, isCorrect, wrongTries, seconds }: Answer): Results {
+  const old = results[fullName(note)] ?? { right: 0, missed: 0, wrongTries: 0, times: [] };
+  return {
+    ...results,
+    [fullName(note)]: {
+      right: old.right + (isCorrect ? 1 : 0),
+      missed: old.missed + (isCorrect ? 0 : 1),
+      wrongTries: old.wrongTries + wrongTries,
+      times: isCorrect ? addTime(old.times, seconds, TIMES_PER_NOTE) : old.times,
+    },
+  };
 }
