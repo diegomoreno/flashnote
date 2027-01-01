@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { NATURALS, position } from './mandolin';
+import { NATURALS, NOTE_SETS, position } from './mandolin';
+import { fullName } from './note';
 
 test('naturals run from G3 to B5', () => {
   expect(NATURALS).toHaveLength(17);
@@ -11,4 +12,17 @@ test('finds first-position frets', () => {
   expect(position({ letter: 'D', accidental: '', octave: 4 })).toBe('open D string');
   expect(position({ letter: 'B', accidental: '', octave: 4 })).toBe('A string, fret 2');
   expect(position({ letter: 'B', accidental: '', octave: 5 })).toBe('E string, fret 7');
+});
+
+test('groups notes into sets', () => {
+  const names = Object.fromEntries(
+    Object.entries(NOTE_SETS).map(([name, notes]) => [name, notes.map(fullName).join(' ')]),
+  );
+  expect(names).toMatchObject({
+    'Open strings': 'G3 D4 A4 E5',
+    'G string': 'G3 A3 B3 C4',
+    'D string': 'D4 E4 F4 G4',
+    'A string': 'A4 B4 C5 D5',
+    'E string': 'E5 F5 G5 A5 B5',
+  });
 });

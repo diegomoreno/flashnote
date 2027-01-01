@@ -3,6 +3,7 @@ import type { Results, Weights } from './quiz';
 // Prefixed because every GitHub Pages site of one user shares the same storage.
 const WEIGHTS_KEY = 'flashnote.weights';
 const RESULTS_KEY = 'flashnote.results';
+const SET_KEY = 'flashnote.set';
 
 export function loadWeights(): Weights {
   return load(WEIGHTS_KEY);
@@ -18,6 +19,15 @@ export function loadResults(): Results {
 
 export function saveResults(results: Results): void {
   save(RESULTS_KEY, results);
+}
+
+/** The name of the chosen note set, if one was saved. */
+export function loadSet(): string | null {
+  return localStorage.getItem(SET_KEY);
+}
+
+export function saveSet(name: string): void {
+  localStorage.setItem(SET_KEY, name);
 }
 
 function load<T>(key: string): Record<string, T> {

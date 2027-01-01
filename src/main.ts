@@ -1,7 +1,7 @@
-import { NATURALS, position } from './mandolin';
+import { NATURALS, NOTE_SETS, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
-import { loadResults, loadWeights, saveResults, saveWeights } from './progress';
+import { loadResults, loadSet, loadWeights, saveResults, saveSet, saveWeights } from './progress';
 import { choices, nextNote, updateResults, updateWeights } from './quiz';
 import { drawNote } from './stave';
 import { drawTracker } from './tracker';
@@ -9,6 +9,7 @@ import { drawTracker } from './tracker';
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
+const setEl = document.querySelector<HTMLSelectElement>('#sets select')!;
 const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
 const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
@@ -33,7 +34,7 @@ function showCard(): void {
   clearTimeout(timer);
   answered = false;
   wrongTries = 0;
-  note = nextNote(NATURALS, weights, note);
+  note = nextNote(NOTE_SETS[setEl.value], weights, note);
   drawNote(staveEl, note);
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
@@ -156,6 +157,7 @@ function finish(isCorrect: boolean): void {
 
 // A letter key picks the choice with that letter. Enter activates the focused Next button.
 document.addEventListener('keydown', (e) => {
+  if (e.target === setEl) return; // letters search the menu there
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toUpperCase();
   for (const button of choicesEl.querySelectorAll('button')) {
@@ -177,6 +179,13 @@ modesEl.addEventListener('change', (e) => {
   listening = false;
   showCard();
   if (mode === 'mic') startMic();
+});
+
+setEl.append(...Object.keys(NOTE_SETS).map((name) => new Option(name, name, false, name === loadSet())));
+setEl.addEventListener('change', () => {
+  saveSet(setEl.value);
+  setEl.blur(); // so letter keys answer the card again
+  showCard();
 });
 
 nextEl.addEventListener('click', () => {

@@ -40,6 +40,17 @@ h1 {
   border: 0;
 }
 
+#sets {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+#sets select {
+  margin-left: 0.25rem;
+  padding: 0.25rem;
+  font: inherit;
+}
+
 #typed {
   display: flex;
   gap: 0.5rem;

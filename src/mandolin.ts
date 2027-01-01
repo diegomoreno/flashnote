@@ -16,11 +16,30 @@ export const NATURALS: Note[] = [3, 4, 5]
   .flatMap((octave) => LETTERS.map((letter): Note => ({ letter, accidental: '', octave })))
   .filter((note) => toMidi(note) >= LOWEST && toMidi(note) <= HIGHEST);
 
-/** Where to play a note in first position, e.g. "A string, fret 2". */
-export function position(note: Note): string {
+/** The string and fret for a note in first position. */
+function place(note: Note): { string: string; fret: number } {
   const midi = toMidi(note);
   const string = STRINGS.find((s) => s.midi <= midi);
   if (!string) throw new RangeError(`Below mandolin range: MIDI ${midi}`);
-  const fret = midi - string.midi;
-  return fret === 0 ? `open ${string.name} string` : `${string.name} string, fret ${fret}`;
+  return { string: string.name, fret: midi - string.midi };
+}
+
+/** Where to play a note in first position, e.g. "A string, fret 2". */
+export function position(note: Note): string {
+  const { string, fret } = place(note);
+  return fret === 0 ? `open ${string} string` : `${string} string, fret ${fret}`;
+}
+
+/** Groups of notes to practice, by name. */
+export const NOTE_SETS: Record<string, Note[]> = {
+  'All notes': NATURALS,
+  'Open strings': NATURALS.filter((note) => place(note).fret === 0),
+  'G string': onString('G'),
+  'D string': onString('D'),
+  'A string': onString('A'),
+  'E string': onString('E'),
+};
+
+function onString(name: string): Note[] {
+  return NATURALS.filter((note) => place(note).string === name);
 }
