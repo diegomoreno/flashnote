@@ -1,9 +1,8 @@
-import { NO_PROGRESS, type Progress } from './progress';
+import { NO_PROGRESS, type Mode, type Progress } from './progress';
 
 // Prefixed because every GitHub Pages site of one user shares the same storage.
-const PROGRESS_KEY = 'flashnote.progress';
+const PROGRESS_KEY = 'flashnote.progress'; // followed by the mode
 // Raise this when the shape of Progress changes, and convert older data in loadProgress().
-// Data without a version is version 1.
 const PROGRESS_VERSION = 1;
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
@@ -26,16 +25,16 @@ function openStore(): Pick<Storage, 'getItem' | 'setItem'> {
   }
 }
 
-export function loadProgress(): Progress {
+export function loadProgress(mode: Mode): Progress {
   try {
-    return { ...NO_PROGRESS, ...JSON.parse(store.getItem(PROGRESS_KEY) ?? '{}') };
+    return { ...NO_PROGRESS, ...JSON.parse(store.getItem(`${PROGRESS_KEY}.${mode}`) ?? '{}') };
   } catch {
     return NO_PROGRESS; // not valid JSON
   }
 }
 
-export function saveProgress(progress: Progress): void {
-  store.setItem(PROGRESS_KEY, JSON.stringify({ ...progress, version: PROGRESS_VERSION }));
+export function saveProgress(mode: Mode, progress: Progress): void {
+  store.setItem(`${PROGRESS_KEY}.${mode}`, JSON.stringify({ ...progress, version: PROGRESS_VERSION }));
 }
 
 export function loadSet(): string | null {

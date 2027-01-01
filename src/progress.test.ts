@@ -23,7 +23,7 @@ test('a slow answer keeps a note coming up twice as often', () => {
 });
 
 function answer(changes: Partial<Answer>): Answer {
-  return { note: g, mode: 'mic', isCorrect: true, wrongTries: 0, seconds: 2, ...changes };
+  return { note: g, isCorrect: true, wrongTries: 0, seconds: 2, ...changes };
 }
 
 test('adds up results for each note', () => {
@@ -36,12 +36,12 @@ test('adds up results for each note', () => {
       G3: { right: 1, missed: 1, wrongTries: 3, times: [1.5] },
       A3: { right: 1, missed: 0, wrongTries: 0, times: [2] },
     },
-    pace: { mic: [1.5, 2] },
+    pace: [1.5, 2],
   });
 });
 
-test('judges slowness against the same mode', () => {
-  const progress = { ...NO_PROGRESS, pace: { choice: [2, 2, 2, 2, 2] } };
-  expect(recordAnswer(progress, answer({ mode: 'choice', seconds: 9 })).weights).toEqual({ G3: 2 });
-  expect(recordAnswer(progress, answer({ mode: 'mic', seconds: 9 })).weights).toEqual({});
+test('judges slowness against recent answers', () => {
+  const progress = { ...NO_PROGRESS, pace: [2, 2, 2, 2, 2] };
+  expect(recordAnswer(progress, answer({ seconds: 9 })).weights).toEqual({ G3: 2 });
+  expect(recordAnswer(NO_PROGRESS, answer({ seconds: 9 })).weights).toEqual({});
 });

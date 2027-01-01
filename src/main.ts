@@ -102,7 +102,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  if (running) note = nextNote(settings.set.notes, loadProgress().weights, note);
+  if (running) note = nextNote(settings.set.notes, loadProgress(mode).weights, note);
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
@@ -138,8 +138,14 @@ function showNext(text: string, key: 'Enter' | 'S'): void {
   nextEl.hidden = false;
 }
 
+function modeName(): string {
+  return modesEl.querySelector(':checked')!.closest('label')!.textContent.trim();
+}
+
 function showTracker(): void {
-  const { results } = loadProgress();
+  const { results } = loadProgress(mode);
+  trackerEl.dataset.mode = mode;
+  for (const el of trackerEl.querySelectorAll('.mode')) el.textContent = modeName();
   trackerEl.hidden = Object.keys(results).length === 0;
   drawTracker(trackerEl.querySelector('tbody')!, instrument.notes, results);
 }
@@ -249,7 +255,7 @@ function finish(isCorrect: boolean): void {
   const seconds = (performance.now() - shownAt) / 1000;
   drawCard(); // shows the fret that Find It hides
   // Reloaded so that two open tabs don't overwrite each other's results.
-  saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
+  saveProgress(mode, recordAnswer(loadProgress(mode), { note, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : MODES[mode].missed;
   showFeedback(
@@ -301,6 +307,7 @@ modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value as Mode;
   listener.stop();
   autoplayOptionEl.hidden = !MODES[mode].autoplay;
+  showTracker();
   showCard();
   if (running) MODES[mode].begin?.();
 });
@@ -319,8 +326,8 @@ hearEl.addEventListener('click', playSound);
 hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 
 resetEl.addEventListener('click', () => {
-  if (!confirm("Clear the results for all notes? This can't be undone.")) return;
-  saveProgress(NO_PROGRESS);
+  if (!confirm(`Clear your ${modeName()} results for all notes? This can't be undone.`)) return;
+  saveProgress(mode, NO_PROGRESS);
   showTracker();
 });
 

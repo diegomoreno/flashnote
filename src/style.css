@@ -597,6 +597,20 @@ kbd,
   width: 20%;
 }
 
+/* Only Play It counts wrong tries. */
+#tracker:not([data-mode='mic']) :is(#wrong-tries, th:nth-child(5), td:nth-child(5)) {
+  display: none;
+}
+
+/* Shares out the hidden column's width. */
+#tracker:not([data-mode='mic']) table {
+  table-layout: auto;
+}
+
+#tracker:not([data-mode='mic']) th {
+  width: auto;
+}
+
 #tracker tbody tr:last-child > * {
   border-bottom: 0;
 }

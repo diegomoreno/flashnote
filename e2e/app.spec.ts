@@ -181,6 +181,31 @@ test('keeps the results of two open tabs', async ({ page, context }) => {
   expect(await seen(other)).toBe(2);
 });
 
+test('keeps separate results for each mode', async ({ page }) => {
+  await open(page);
+  const tracker = page.locator('#tracker');
+  await next(page).click();
+  await page.locator('#choices button').first().click();
+  await expect(tracker.getByRole('heading')).toHaveText('Your notes: Name It');
+  await expect(tracker.getByText('Wrong tries', { exact: true })).toBeHidden();
+
+  await page.getByLabel('Find It').check();
+  await expect(tracker).toBeHidden();
+  await page.locator('#choices button').first().click();
+  await expect(tracker.getByRole('heading')).toHaveText('Your notes: Find It');
+  expect(await seen(page)).toBe(1);
+
+  page.on('dialog', (dialog) => {
+    expect(dialog.message()).toContain('your Find It results');
+    void dialog.accept();
+  });
+  await page.locator('#reset').click();
+  await expect(tracker).toBeHidden();
+  await page.getByLabel('Name It').check();
+  await expect(tracker).toBeVisible();
+  expect(await seen(page)).toBe(1);
+});
+
 test('stops when the settings open', async ({ page }) => {
   await open(page);
   await next(page).click();
@@ -238,7 +263,7 @@ for (const progress of ['{}', 'not JSON']) {
   test(`starts with unusable saved data: ${progress}`, async ({ page }) => {
     await page.addInitScript((saved) => {
       localStorage.setItem('flashnote.theme', 'unknown');
-      localStorage.setItem('flashnote.progress', saved);
+      localStorage.setItem('flashnote.progress.choice', saved);
     }, progress);
     await open(page);
     await expect(page.locator('#theme [value=system]')).toBeChecked();
@@ -249,7 +274,7 @@ test('keeps progress saved without a version, and adds one', async ({ page }) =>
   await open(page);
   await page.evaluate(() => {
     const results = { A4: { right: 2, missed: 1, wrongTries: 0, times: [1, 2] } };
-    localStorage.setItem('flashnote.progress', JSON.stringify({ weights: {}, results, pace: {} }));
+    localStorage.setItem('flashnote.progress.choice', JSON.stringify({ weights: {}, results, pace: [] }));
   });
   await page.reload();
   await expect(next(page)).toHaveText('Start');
@@ -257,7 +282,7 @@ test('keeps progress saved without a version, and adds one', async ({ page }) =>
   await next(page).click();
   await page.locator('#choices button').first().click();
   expect(await seen(page)).toBe(4);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flashnote.progress')!).version)).toBe(1);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flashnote.progress.choice')!).version)).toBe(1);
 });
 
 test('shows the answer in Play It with S', async ({ page }) => {

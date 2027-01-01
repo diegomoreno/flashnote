@@ -116,7 +116,7 @@
       </div>
       <details id="tracker" hidden>
         <summary>
-          Your notes
+          <span>Your notes: <span class="mode"></span></span>
           <svg
             aria-hidden="true"
             width="20"
@@ -131,7 +131,7 @@
             <path d="M9 6l6 6-6 6" />
           </svg>
         </summary>
-        <h2>Your notes</h2>
+        <h2>Your notes: <span class="mode"></span></h2>
         <table>
           <thead>
             <tr>
@@ -146,8 +146,8 @@
           <tbody></tbody>
         </table>
         <p>
-          Wrong tries are other notes you played while looking for this one. Time is typical for your latest right
-          answers.
+          <span id="wrong-tries">Wrong tries are other notes you played while looking for this one.</span>
+          Time is typical for your latest right answers.
         </p>
         <button id="reset" type="button">Reset</button>
       </details>

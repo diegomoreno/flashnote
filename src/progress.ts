@@ -18,30 +18,30 @@ export interface Result {
 /** By full note name. */
 export type Results = Record<string, Result>;
 
+/** Each mode has its own, because naming, finding and playing a note are different skills. */
 export interface Progress {
   weights: Weights;
   results: Results;
-  /** Seconds taken by recent right answers, by mode. Playing takes longer than clicking. */
-  pace: Partial<Record<Mode, number[]>>;
+  /** Seconds taken by recent right answers. */
+  pace: number[];
 }
 
-export const NO_PROGRESS: Progress = { weights: {}, results: {}, pace: {} };
+export const NO_PROGRESS: Progress = { weights: {}, results: {}, pace: [] };
 
 export interface Answer {
   note: Note;
-  mode: Mode;
   isCorrect: boolean;
   wrongTries: number;
   seconds: number;
 }
 
 export function recordAnswer({ weights, results, pace }: Progress, answer: Answer): Progress {
-  const { note, mode, isCorrect, seconds } = answer;
-  const slow = isSlow(seconds, pace[mode]);
+  const { note, isCorrect, seconds } = answer;
+  const slow = isSlow(seconds, pace);
   return {
     weights: updateWeights(weights, note, isCorrect ? (slow ? 'slow' : 'right') : 'missed'),
     results: updateResults(results, answer),
-    pace: isCorrect ? { ...pace, [mode]: addTime(pace[mode], seconds) } : pace,
+    pace: isCorrect ? addTime(pace, seconds) : pace,
   };
 }
 
