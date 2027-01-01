@@ -107,3 +107,15 @@ test("doesn't check an empty answer when Enter starts Type It", async ({ page })
   await expect(page.getByLabel('Note name')).toBeFocused();
   await expect(feedback(page)).toHaveText('Which note is this?');
 });
+
+test('keeps the results of two open tabs', async ({ page, context }) => {
+  const other = await context.newPage();
+  await open(page);
+  await open(other);
+  for (const tab of [page, other]) {
+    await tab.bringToFront();
+    await next(tab).click();
+    await tab.locator('#choices button').first().click();
+  }
+  expect(await seen(other)).toBe(2);
+});

@@ -55,7 +55,6 @@ let running = false;
 let answered = false;
 let nextCardTimer = 0;
 let note: Note;
-let progress = loadProgress();
 let wrongTries = 0;
 let shownAt = 0;
 
@@ -80,7 +79,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  if (running) note = nextNote(NOTE_SETS[set].notes, progress.weights, note);
+  if (running) note = nextNote(NOTE_SETS[set].notes, loadProgress().weights, note);
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
@@ -115,8 +114,9 @@ function showNext(text: string, key: 'Enter' | 'S'): void {
 }
 
 function showTracker(): void {
-  trackerEl.hidden = Object.keys(progress.results).length === 0;
-  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, progress.results);
+  const { results } = loadProgress();
+  trackerEl.hidden = Object.keys(results).length === 0;
+  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, results);
 }
 
 type Look = '' | 'correct' | 'wrong' | 'mic' | 'mic heard' | 'mic failed';
@@ -243,8 +243,8 @@ function finish(isCorrect: boolean): void {
   clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
-  progress = recordAnswer(progress, { note, mode, isCorrect, wrongTries, seconds });
-  saveProgress(progress);
+  // Loaded each time, so that two open tabs don't overwrite each other's results.
+  saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(note)}`);
@@ -341,8 +341,7 @@ hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 
 resetEl.addEventListener('click', () => {
   if (!confirm("Clear the results for all notes? This can't be undone.")) return;
-  progress = NO_PROGRESS;
-  saveProgress(progress);
+  saveProgress(NO_PROGRESS);
   showTracker();
 });
 
