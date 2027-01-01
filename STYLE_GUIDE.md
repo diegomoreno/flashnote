@@ -18,7 +18,7 @@ Use the variable, never the hex value. Each one holds its light and dark value t
 | `--ground` | `#e6ede8` | `#141516` | The page |
 | `--surface` | `white` | `#1f2022` | Card, buttons, settings, open table |
 | `--muted` | `#cdd9d1` | `#2e3033` | Segmented controls, microphone panel, closed table |
-| `--ink` | `#14211b` | `#f1f0ec` | Text, the staff, the selected segment, the Next button |
+| `--ink` | `#14211b` | `#f1f0ec` | Text, the staff, the selected segment, the Start and Next buttons |
 | `--ink-soft` | `#43544b` | `#bfc0bd` | Subheadings, table headers, notes, key hints |
 | `--ink-faint` | `#55665d` | `#a0a29f` | Placeholders and disabled text |
 | `--line` | `#7e9187` | `#7f8280` | Borders of controls, the table header line, tab lines |
@@ -48,7 +48,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Settings headings | 22px | 700 |
 | Your notes heading | 20px. On phones, 19px open and 16px closed | 700 |
 | Messages | 18px | 600, or 700 once there's a result |
-| Next, Show answer and Check | 18px | 700 |
+| Start, Next, Show answer and Check | 18px | 700 |
 | Other buttons | 16px | 600 |
 | Switch labels | 16px | 500 |
 | Segments and settings subheadings | 15px | 600 |

@@ -296,6 +296,17 @@ button:disabled,
   margin-left: auto;
 }
 
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+#stop {
+  margin-left: auto;
+}
+
 #hint {
   text-align: center;
 }
