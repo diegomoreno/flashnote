@@ -2,7 +2,7 @@
 
 Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by choosing or typing, and the app shows where to play it.
 
-Choose Playing to see which note the microphone hears. It isn't scored yet.
+Choose Playing to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
 Covers the natural notes in first position, G3 to B5. When choosing, click a note or press its letter. When typing, press Enter to check. Enter also moves to the next card.
 
@@ -19,5 +19,5 @@ npm run build  # type-check and build to dist/
 
 1. Multiple choice (done)
 2. Text input (done)
-3. Microphone: play the note (shows what it hears; scoring is next)
+3. Microphone: play the note (done)
 4. Missed notes come up more often; note sets, sharps and flats

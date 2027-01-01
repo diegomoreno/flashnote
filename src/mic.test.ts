@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { createHold, detectMidi, FRAME_SIZE } from './mic';
+import { createPluckDetector, detectMidi, FRAME_SIZE } from './mic';
 
 const SAMPLE_RATE = 48000;
 
@@ -30,12 +30,24 @@ test('ignores sounds below the mandolin', () => {
   expect(detectMidi(course(43), SAMPLE_RATE)).toBeUndefined();
 });
 
-test('waits for a note to hold steady', () => {
-  const hold = createHold();
-  expect(hold(67, 0)).toBeUndefined();
-  expect(hold(55, 50)).toBeUndefined();
-  expect(hold(55, 149)).toBeUndefined();
-  expect(hold(55, 150)).toBe(55);
-  expect(hold(undefined, 160)).toBeUndefined();
-  expect(hold(55, 170)).toBeUndefined();
+/** The notes detected, at 60 frames a second, while each [note, volume] sounds for half a second. */
+function play(...sounds: [midi: number, volume: number][]): number[] {
+  const detectPluck = createPluckDetector();
+  const heard: number[] = [];
+  sounds.forEach(([midi, volume], i) => {
+    const frame = course(midi, volume);
+    for (let f = 0; f < 30; f++) {
+      const note = detectPluck(frame, SAMPLE_RATE, ((i * 30 + f) * 1000) / 60);
+      if (note !== undefined) heard.push(note);
+    }
+  });
+  return heard;
+}
+
+test('reports each pluck once', () => {
+  expect(play([69, 0], [69, 0.1], [69, 0.02], [69, 0.1], [62, 0.01], [62, 0.1])).toEqual([69, 69, 62]);
+});
+
+test('ignores a note that fades in from ringing', () => {
+  expect(play([69, 0], [69, 0.1], [62, 0.05])).toEqual([69]);
 });

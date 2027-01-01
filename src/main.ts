@@ -1,6 +1,6 @@
 import { NATURALS, position } from './mandolin';
 import { listen } from './mic';
-import { midiName, noteName, parseName, type Note } from './note';
+import { midiName, noteName, parseName, toMidi, type Note } from './note';
 import { choices, nextNote } from './quiz';
 import { drawNote } from './stave';
 
@@ -13,23 +13,30 @@ const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const scoreEl = document.querySelector<HTMLParagraphElement>('#score')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 
+// Long enough to read where the note is before the next card.
+const NEXT_CARD_MS = 1500;
+
 let mode = 'choice';
 let mic = new AbortController();
-let micStatus = '';
+let listening = false;
+let answered = false;
+let timer = 0;
 let note: Note;
 let correct = 0;
 let total = 0;
 
 function showCard(): void {
+  clearTimeout(timer);
+  answered = false;
   note = nextNote(NATURALS, note);
   drawNote(staveEl, note);
   feedbackEl.textContent = '';
-  nextEl.hidden = mode !== 'mic';
+  nextEl.hidden = true;
   choicesEl.replaceChildren();
   typedEl.hidden = mode !== 'text';
   if (mode === 'text') showTyped();
-  else if (mode === 'mic') feedbackEl.textContent = micStatus;
-  else showChoices();
+  else if (mode === 'choice') showChoices();
+  else if (listening) showPlaying();
 }
 
 function showChoices(): void {
@@ -58,25 +65,36 @@ function setTypedDisabled(disabled: boolean): void {
   }
 }
 
-/** Shows what the microphone hears. Playing isn't scored yet. */
 async function startMic(): Promise<void> {
   mic = new AbortController();
   const { signal } = mic;
-  setMicStatus('Waiting for the microphone…');
+  feedbackEl.textContent = 'Waiting for the microphone…';
   try {
-    await listen(signal, (midi) => {
-      feedbackEl.textContent = `Heard: ${midiName(midi)}`;
-    });
-    if (!signal.aborted) setMicStatus('Listening. Play the note.');
+    await listen(signal, hear);
+    if (signal.aborted) return;
+    listening = true;
+    showPlaying();
   } catch (error) {
     console.error(error);
-    if (!signal.aborted) setMicStatus(micProblem(error));
+    if (!signal.aborted) feedbackEl.textContent = micProblem(error);
   }
 }
 
-function setMicStatus(text: string): void {
-  micStatus = text;
-  feedbackEl.textContent = text;
+function showPlaying(): void {
+  feedbackEl.textContent = 'Listening. Play the note.';
+  nextEl.textContent = 'Show answer';
+  nextEl.hidden = false;
+}
+
+/** Wrong notes don't count against the player: only asking for the answer does. */
+function hear(midi: number): void {
+  if (answered) return;
+  if (midi === toMidi(note)) {
+    finish(true);
+    timer = setTimeout(showCard, NEXT_CARD_MS);
+  } else {
+    feedbackEl.textContent = `Heard ${midiName(midi)}. Try again.`;
+  }
 }
 
 function micProblem(error: unknown): string {
@@ -89,9 +107,6 @@ function micProblem(error: unknown): string {
 function answer(name: string): void {
   const expected = noteName(note);
   const isCorrect = name === expected;
-  total++;
-  if (isCorrect) correct++;
-
   for (const button of choicesEl.querySelectorAll('button')) {
     button.disabled = true;
     if (button.textContent === expected) button.className = 'correct';
@@ -99,10 +114,19 @@ function answer(name: string): void {
   }
   nameEl.className = isCorrect ? 'correct' : 'wrong';
   setTypedDisabled(true);
-  feedbackEl.textContent = `${isCorrect ? 'Correct!' : 'Not quite.'} ${expected}: ${position(note)}`;
-  scoreEl.textContent = `${correct} / ${total}`;
-  nextEl.hidden = false;
+  finish(isCorrect);
   nextEl.focus();
+}
+
+/** Scores the card and shows the answer. */
+function finish(isCorrect: boolean): void {
+  answered = true;
+  total++;
+  if (isCorrect) correct++;
+  feedbackEl.textContent = `${isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.'} ${noteName(note)}: ${position(note)}`;
+  scoreEl.textContent = `${correct} / ${total}`;
+  nextEl.textContent = 'Next';
+  nextEl.hidden = false;
 }
 
 // A letter key picks the choice with that letter. Enter activates the focused Next button.
@@ -125,11 +149,15 @@ typedEl.addEventListener('submit', (e) => {
 modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value;
   mic.abort();
+  listening = false;
   showCard();
   if (mode === 'mic') startMic();
 });
 
-nextEl.addEventListener('click', showCard);
+nextEl.addEventListener('click', () => {
+  if (answered) showCard();
+  else finish(false);
+});
 
 // VexFlow measures glyphs as it draws, so the music font has to be loaded first.
 await document.fonts.load('30px Bravura');
