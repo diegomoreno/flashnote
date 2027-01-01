@@ -15,6 +15,7 @@
   --rust: light-dark(#a33a08, #c4450f);
   --rust-text: light-dark(#a33a08, #ffa583);
   --rust-soft: light-dark(#f8dfcf, #4a2119);
+  --backdrop: light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6));
 
   color-scheme: light dark;
   background: var(--ground);
@@ -135,7 +136,7 @@ button:disabled,
 }
 
 #settings::backdrop {
-  background: light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6));
+  background: var(--backdrop);
 }
 
 #settings > div,
