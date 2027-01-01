@@ -7,7 +7,7 @@
     "build": "tsc && tsc -p tools && vite build",
     "preview": "vite preview",
     "test": "vitest run --dir src",
-    "test:browser": "playwright test",
+    "test:browser": "vite build && playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "replay": "node tools/replay.js"
