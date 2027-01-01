@@ -465,7 +465,8 @@ button.wrong:disabled,
   color: white;
 }
 
-kbd {
+kbd,
+#next:not(.primary)::after {
   display: none;
   padding: 0 0.375rem;
   border: 1px solid var(--line);
@@ -476,11 +477,17 @@ kbd {
 
 /* Shows the shortcuts, except on touch screens. */
 @media (any-pointer: fine) {
-  kbd {
+  kbd,
+  #next:not(.primary)::after {
     display: inline;
   }
 
-  #next::after {
+  #next:not(.primary)::after {
+    content: 'S' / '';
+    margin-left: 0.5rem;
+  }
+
+  #next.primary::after {
     content: ' ↵' / '';
     font-weight: 500;
   }

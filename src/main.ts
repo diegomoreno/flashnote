@@ -65,6 +65,7 @@ function showCard(): void {
   hintEl.textContent = mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
+  nextEl.blur(); // so Enter can't press it once it says Show answer
   choicesEl.replaceChildren();
   typedEl.hidden = mode !== 'text';
   if (mode === 'text') showTyped();
@@ -162,6 +163,7 @@ function showListener(): void {
   else if (state.status === 'playing') showFeedback('Playing the note…', 'mic');
   else if (state.status === 'listening') showFeedback('Listening. Play the note.', 'mic');
   nextEl.textContent = 'Show answer';
+  nextEl.ariaKeyShortcuts = 'S';
   nextEl.className = '';
   nextEl.hidden = state.status !== 'listening' && state.status !== 'playing';
 }
@@ -214,11 +216,13 @@ function finish(isCorrect: boolean): void {
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(note)}`);
   nextEl.textContent = 'Next';
+  nextEl.ariaKeyShortcuts = 'Enter';
   nextEl.className = 'primary';
   nextEl.hidden = false;
 }
 
-// Enter presses Next or Show answer. T shows or hides the tab. H plays the note.
+// Enter presses Next. S presses Show answer: a separate key, because in Play It the next card can
+// appear just as you press Enter. T shows or hides the tab. H plays the note.
 // A letter picks that choice, with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
   if (setsEl.open) return;
@@ -226,10 +230,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
-    if (!handled && !nextEl.hidden) nextEl.click();
+    if (!handled && answered) nextEl.click();
     return;
   }
   const key = e.key.toUpperCase();
+  if (key === 'S' && mode === 'mic') {
+    if (!answered && !nextEl.hidden) nextEl.click();
+    return;
+  }
   if (key === 'T' || key === 'H') {
     e.preventDefault(); // never part of a note name, so keep them out of the text box
     if (key === 'T') tabEl.click();
