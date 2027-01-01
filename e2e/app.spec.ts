@@ -132,3 +132,14 @@ test('stops when the settings open', async ({ page }) => {
   await page.keyboard.press('Enter'); // starts again, without opening the settings
   await expect(page.locator('#choices button')).toHaveCount(4);
 });
+
+test('selects the mode it uses after going back to the page', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Play It').check();
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(next(page)).toHaveText('Start');
+  await next(page).click();
+  await expect(page.locator('#choices button')).toHaveCount(4);
+  await expect(page.getByLabel('Multiple Choice')).toBeChecked();
+});

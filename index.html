@@ -36,10 +36,11 @@
         </dialog>
       </header>
       <div id="round">
+        <!-- Without autocomplete="off", going back to the page can select a mode the app isn't in. -->
         <fieldset id="modes" class="segments" aria-label="Answer by">
-          <label><input type="radio" name="mode" value="choice" checked /> Multiple Choice</label>
-          <label><input type="radio" name="mode" value="text" /> Type It</label>
-          <label><input type="radio" name="mode" value="mic" /> Play It</label>
+          <label><input type="radio" name="mode" value="choice" autocomplete="off" checked /> Multiple Choice</label>
+          <label><input type="radio" name="mode" value="text" autocomplete="off" /> Type It</label>
+          <label><input type="radio" name="mode" value="mic" autocomplete="off" /> Play It</label>
         </fieldset>
         <section id="card" aria-label="Card">
           <div id="stave" role="img" aria-label="A note on the treble clef"></div>
