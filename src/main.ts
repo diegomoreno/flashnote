@@ -155,10 +155,16 @@ function finish(isCorrect: boolean): void {
   nextEl.hidden = false;
 }
 
-// A letter key picks the choice with that letter. Enter activates the focused Next button.
+// Enter presses Next or Show answer. A letter key picks the choice with that letter.
 document.addEventListener('keydown', (e) => {
   if (e.target === setEl) return; // letters search the menu there
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter') {
+    // Focused controls already respond to Enter themselves.
+    const handled = (e.target as Element).closest('button, summary');
+    if (!handled && !nextEl.hidden) nextEl.click();
+    return;
+  }
   const key = e.key.toUpperCase();
   for (const button of choicesEl.querySelectorAll('button')) {
     // Choices never share a letter, so "F" is enough to pick "F#".

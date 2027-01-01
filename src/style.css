@@ -130,6 +130,14 @@ button.wrong,
   width: 100%;
 }
 
+/* Shows the shortcut, except on touch screens. */
+@media (any-pointer: fine) {
+  #next::after {
+    content: ' ↵' / '';
+    opacity: 0.6;
+  }
+}
+
 #next[hidden] {
   display: none;
 }
