@@ -1,13 +1,25 @@
-import { Accidental, Formatter, Renderer, Stave, StaveNote } from 'vexflow/bravura';
+import {
+  Accidental,
+  Formatter,
+  Renderer,
+  Stave,
+  StaveNote,
+  TabNote,
+  TabStave,
+} from 'vexflow/bravura';
+import type { Place } from './mandolin';
 import type { Note } from './note';
 
 const WIDTH = 220;
-const HEIGHT = 160;
+const STAVE_HEIGHT = 160;
+const TAB_HEIGHT = 80;
 
-export function drawNote(el: HTMLDivElement, note: Note): void {
+/** Draws a note on the treble clef, with mandolin tab below it if given a place. */
+export function drawNote(el: HTMLDivElement, note: Note, tab?: Place): void {
+  const height = STAVE_HEIGHT + (tab ? TAB_HEIGHT : 0);
   el.replaceChildren();
   const renderer = new Renderer(el, Renderer.Backends.SVG);
-  renderer.resize(WIDTH, HEIGHT);
+  renderer.resize(WIDTH, height);
   const context = renderer.getContext();
 
   const stave = new Stave(10, 20, WIDTH - 20).addClef('treble');
@@ -21,9 +33,17 @@ export function drawNote(el: HTMLDivElement, note: Note): void {
   if (note.accidental) staveNote.addModifier(new Accidental(note.accidental));
   Formatter.FormatAndDraw(context, stave, [staveNote]);
 
+  if (tab) {
+    const tabStave = new TabStave(10, STAVE_HEIGHT - 40, WIDTH - 20, { numLines: 4 }).addClef('tab');
+    tabStave.setNoteStartX(WIDTH / 2);
+    tabStave.setContext(context).draw();
+    const tabNote = new TabNote({ positions: [{ str: tab.line, fret: tab.fret }], duration: 'w' });
+    Formatter.FormatAndDraw(context, tabStave, [tabNote]);
+  }
+
   // Drop VexFlow's fixed size so CSS can scale the drawing.
   el.removeAttribute('style');
   const svg = el.querySelector('svg')!;
-  svg.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
+  svg.setAttribute('viewBox', `0 0 ${WIDTH} ${height}`);
   svg.removeAttribute('style');
 }

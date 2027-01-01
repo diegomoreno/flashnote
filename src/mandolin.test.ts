@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { NATURALS, NOTE_SETS, position } from './mandolin';
+import { NATURALS, NOTE_SETS, place, position } from './mandolin';
 import { fullName } from './note';
 
 test('naturals run from G3 to B5', () => {
@@ -25,4 +25,9 @@ test('groups notes into sets', () => {
     'A string': 'A4 B4 C5 D5',
     'E string': 'E5 F5 G5 A5 B5',
   });
+});
+
+test('numbers tab lines from the top', () => {
+  expect(place({ letter: 'B', accidental: '', octave: 5 })).toMatchObject({ line: 1, fret: 7 });
+  expect(place({ letter: 'A', accidental: '', octave: 3 })).toMatchObject({ line: 4, fret: 2 });
 });

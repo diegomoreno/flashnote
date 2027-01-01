@@ -4,6 +4,7 @@ import type { Results, Weights } from './quiz';
 const WEIGHTS_KEY = 'flashnote.weights';
 const RESULTS_KEY = 'flashnote.results';
 const SET_KEY = 'flashnote.set';
+const TAB_KEY = 'flashnote.tab';
 
 export function loadWeights(): Weights {
   return load(WEIGHTS_KEY);
@@ -28,6 +29,14 @@ export function loadSet(): string | null {
 
 export function saveSet(name: string): void {
   localStorage.setItem(SET_KEY, name);
+}
+
+export function loadShowTab(): boolean {
+  return localStorage.getItem(TAB_KEY) === 'true';
+}
+
+export function saveShowTab(show: boolean): void {
+  localStorage.setItem(TAB_KEY, String(show));
 }
 
 function load<T>(key: string): Record<string, T> {

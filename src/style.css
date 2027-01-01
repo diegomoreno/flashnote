@@ -40,12 +40,14 @@ h1 {
   border: 0;
 }
 
-#sets {
-  display: block;
+#options {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
   margin-bottom: 1rem;
 }
 
-#sets select {
+#set {
   margin-left: 0.25rem;
   padding: 0.25rem;
   font: inherit;

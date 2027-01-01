@@ -16,12 +16,20 @@ export const NATURALS: Note[] = [3, 4, 5]
   .flatMap((octave) => LETTERS.map((letter): Note => ({ letter, accidental: '', octave })))
   .filter((note) => toMidi(note) >= LOWEST && toMidi(note) <= HIGHEST);
 
+export interface Place {
+  string: string;
+  /** Tab line, from 1 at the top (E) to 4 (G). */
+  line: number;
+  fret: number;
+}
+
 /** The string and fret for a note in first position. */
-function place(note: Note): { string: string; fret: number } {
+export function place(note: Note): Place {
   const midi = toMidi(note);
-  const string = STRINGS.find((s) => s.midi <= midi);
-  if (!string) throw new RangeError(`Below mandolin range: MIDI ${midi}`);
-  return { string: string.name, fret: midi - string.midi };
+  const index = STRINGS.findIndex((s) => s.midi <= midi);
+  if (index < 0) throw new RangeError(`Below mandolin range: MIDI ${midi}`);
+  const string = STRINGS[index];
+  return { string: string.name, line: index + 1, fret: midi - string.midi };
 }
 
 /** Where to play a note in first position, e.g. "A string, fret 2". */

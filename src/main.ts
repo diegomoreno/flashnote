@@ -1,7 +1,16 @@
-import { NATURALS, NOTE_SETS, position } from './mandolin';
+import { NATURALS, NOTE_SETS, place, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
-import { loadResults, loadSet, loadWeights, saveResults, saveSet, saveWeights } from './progress';
+import {
+  loadResults,
+  loadSet,
+  loadShowTab,
+  loadWeights,
+  saveResults,
+  saveSet,
+  saveShowTab,
+  saveWeights,
+} from './progress';
 import { choices, nextNote, updateResults, updateWeights } from './quiz';
 import { drawNote } from './stave';
 import { drawTracker } from './tracker';
@@ -9,7 +18,8 @@ import { drawTracker } from './tracker';
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
-const setEl = document.querySelector<HTMLSelectElement>('#sets select')!;
+const setEl = document.querySelector<HTMLSelectElement>('#set')!;
+const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
 const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
 const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
@@ -36,7 +46,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   note = nextNote(NOTE_SETS[setEl.value], weights, note);
-  drawNote(staveEl, note);
+  drawCard();
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
@@ -50,6 +60,10 @@ function showCard(): void {
 /** Testing aid, set from the browser console with `localStorage.showAnswer = true`. */
 function showsAnswer(): boolean {
   return localStorage.getItem('showAnswer') === 'true';
+}
+
+function drawCard(): void {
+  drawNote(staveEl, note, tabEl.checked ? place(note) : undefined);
 }
 
 function showTracker(): void {
@@ -193,6 +207,12 @@ setEl.addEventListener('change', () => {
   saveSet(setEl.value);
   setEl.blur(); // so letter keys answer the card again
   showCard();
+});
+
+tabEl.checked = loadShowTab();
+tabEl.addEventListener('change', () => {
+  saveShowTab(tabEl.checked);
+  drawCard();
 });
 
 resetEl.addEventListener('click', () => {
