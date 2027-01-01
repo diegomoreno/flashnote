@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { midiName, parseName, toMidi } from './note';
+import { hzToMidi, midiName, midiToHz, parseName, toMidi } from './note';
 
 test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'A', accidental: '', octave: 4 })).toBe(69);
@@ -22,4 +22,11 @@ test('names MIDI numbers', () => {
   expect(midiName(66)).toBe('F#4');
   expect(midiName(66, true)).toBe('Gb4');
   expect(midiName(83)).toBe('B5');
+});
+
+test('converts MIDI numbers to pitches and back', () => {
+  expect(midiToHz(69)).toBe(440);
+  expect(midiToHz(57)).toBe(220);
+  expect(hzToMidi(445)).toBe(69);
+  for (let midi = 55; midi <= 83; midi++) expect(hzToMidi(midiToHz(midi))).toBe(midi);
 });

@@ -1,3 +1,5 @@
+import { midiToHz } from './note';
+
 const SECONDS = 1.5;
 const VOLUME = 0.2;
 
@@ -12,7 +14,7 @@ export function playNote(midi: number): number {
   context ??= new AudioContext();
   const now = context.currentTime;
   const end = now + SECONDS;
-  const hz = 440 * 2 ** ((midi - 69) / 12);
+  const hz = midiToHz(midi);
 
   const volume = new GainNode(context, { gain: 0 });
   volume.gain.linearRampToValueAtTime(VOLUME, now + 0.005);

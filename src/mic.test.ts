@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { createPluckDetector, detectMidi, FRAME_SIZE } from './mic';
+import { midiToHz } from './note';
 
 const SAMPLE_RATE = 48000;
 
 /** A pair of slightly detuned strings with overtones, like one mandolin course. */
 function course(midi: number, volume = 0.1): Float32Array {
-  const hz = 440 * 2 ** ((midi - 69) / 12);
+  const hz = midiToHz(midi);
   return Float32Array.from({ length: FRAME_SIZE }, (_, i) => {
     const t = (2 * Math.PI * i) / SAMPLE_RATE;
     let sample = 0;

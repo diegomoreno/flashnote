@@ -1,5 +1,6 @@
 import { PitchDetector } from 'pitchy';
 import { HIGHEST, LOWEST } from './mandolin';
+import { hzToMidi } from './note';
 
 // Samples per reading: about 9 cycles of the mandolin's lowest note, G3, at 48 kHz.
 export const FRAME_SIZE = 2048;
@@ -23,7 +24,7 @@ detector.clarityThreshold = OCTAVE_STRICTNESS;
 export function detectMidi(frame: Float32Array, sampleRate: number): number | undefined {
   const [hz, clarity] = detector.findPitch(frame, sampleRate);
   if (clarity < MIN_CLARITY) return undefined;
-  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
+  const midi = hzToMidi(hz);
   // Room rumble and several strings ringing together read as very low notes.
   return midi >= LOWEST && midi <= HIGHEST ? midi : undefined;
 }

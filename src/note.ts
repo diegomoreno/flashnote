@@ -38,3 +38,13 @@ export function midiName(midi: number, useFlats = false): string {
 export function toMidi(note: Note): number {
   return 12 * (note.octave + 1) + SEMITONES[note.letter] + SHIFT[note.accidental];
 }
+
+/** Pitch of a MIDI number, tuned to A4 = 440 Hz. */
+export function midiToHz(midi: number): number {
+  return 440 * 2 ** ((midi - 69) / 12);
+}
+
+/** The MIDI number nearest to a pitch. */
+export function hzToMidi(hz: number): number {
+  return Math.round(69 + 12 * Math.log2(hz / 440));
+}

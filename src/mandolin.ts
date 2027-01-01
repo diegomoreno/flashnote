@@ -8,8 +8,8 @@ const STRINGS = [
   { name: 'G', midi: 55 },
 ];
 
-export const LOWEST = 55; // G3, open G string
-export const HIGHEST = 83; // B5, 7th fret on the E string
+export const LOWEST = STRINGS[3].midi; // G3, open G string
+export const HIGHEST = STRINGS[0].midi + 7; // B5, 7th fret on the E string
 
 /** Natural notes in first position, low to high. */
 export const NATURALS = inRange(LETTERS, '');
