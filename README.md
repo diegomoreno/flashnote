@@ -23,7 +23,7 @@ npm test       # run unit tests
 npm run build  # type-check and build to dist/
 ```
 
-Pushing to `main` tests, builds and deploys the site to GitHub Pages.
+Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.
 
 ### Show the answer while testing
 
@@ -34,14 +34,10 @@ localStorage['flashnote.showAnswer'] = true
 delete localStorage['flashnote.showAnswer'] // turn off
 ```
 
-## Roadmap
+### Tune the note detection
 
-1. Multiple choice (done)
-2. Text input (done)
-3. Microphone: play the note (done)
-4. Missed notes come up more often (done)
-5. Note sets (done)
-6. Sharps and flats (done)
-7. Speed: slow notes come up more often (done)
-8. Key signatures (done)
-9. Hear the note (done)
+Run `npm run dev`, open `/record.html` and follow the steps to record your mandolin. Then replay the file to see which notes `src/mic.ts` hears in each step:
+
+```sh
+npm run replay -- ~/Downloads/flashnote-recording.json
+```
