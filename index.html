@@ -13,8 +13,25 @@
         <h1>Flashnote</h1>
         <p id="score"></p>
       </header>
+      <fieldset id="modes">
+        <legend>Answer by</legend>
+        <label><input type="radio" name="mode" value="choice" checked /> Choosing</label>
+        <label><input type="radio" name="mode" value="text" /> Typing</label>
+      </fieldset>
       <div id="stave" role="img" aria-label="A note on the treble clef"></div>
       <div id="choices" role="group" aria-label="Which note is this?"></div>
+      <form id="typed" hidden>
+        <input
+          id="name"
+          aria-label="Note name"
+          placeholder="Note name"
+          maxlength="2"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <button type="submit">Check</button>
+      </form>
       <p id="feedback" role="status"></p>
       <button id="next" type="button">Next</button>
     </main>

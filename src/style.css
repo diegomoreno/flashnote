@@ -38,7 +38,37 @@ h1 {
   margin-top: 1rem;
 }
 
-button {
+#modes {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+#modes legend {
+  float: left;
+  padding: 0;
+}
+
+#typed {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+#typed[hidden] {
+  display: none;
+}
+
+#name {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+button,
+#name {
   padding: 0.75rem;
   font: inherit;
   font-size: 1.25rem;
@@ -46,6 +76,9 @@ button {
   border-radius: 0.5rem;
   background: #8882;
   color: inherit;
+}
+
+button {
   cursor: pointer;
 }
 
@@ -55,16 +88,20 @@ button:disabled {
 }
 
 button.correct,
-button.wrong {
+button.wrong,
+#name.correct,
+#name.wrong {
   color: white;
   opacity: 1;
 }
 
-button.correct {
+button.correct,
+#name.correct {
   background: #18794e;
 }
 
-button.wrong {
+button.wrong,
+#name.wrong {
   background: #c62a2f;
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toMidi } from './note';
+import { parseName, toMidi } from './note';
 
 test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'A', accidental: '', octave: 4 })).toBe(69);
@@ -7,4 +7,12 @@ test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'G', accidental: '#', octave: 4 })).toBe(
     toMidi({ letter: 'A', accidental: 'b', octave: 4 }),
   );
+});
+
+test('reads typed note names', () => {
+  expect(parseName('g')).toBe('G');
+  expect(parseName(' f# ')).toBe('F#');
+  expect(parseName('b')).toBe('B');
+  expect(parseName('BB')).toBe('Bb');
+  for (const text of ['', 'H', '#', 'G4']) expect(parseName(text)).toBeUndefined();
 });

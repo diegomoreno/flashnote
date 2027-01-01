@@ -1,14 +1,18 @@
 import { NATURALS, position } from './mandolin';
-import { noteName, type Note } from './note';
+import { noteName, parseName, type Note } from './note';
 import { choices, nextNote } from './quiz';
 import { drawNote } from './stave';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
+const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
+const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
+const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const scoreEl = document.querySelector<HTMLParagraphElement>('#score')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 
+let mode = 'choice';
 let note: Note;
 let correct = 0;
 let total = 0;
@@ -18,6 +22,13 @@ function showCard(): void {
   drawNote(staveEl, note);
   feedbackEl.textContent = '';
   nextEl.hidden = true;
+  choicesEl.replaceChildren();
+  typedEl.hidden = mode !== 'text';
+  if (mode === 'text') showTyped();
+  else showChoices();
+}
+
+function showChoices(): void {
   choicesEl.replaceChildren(
     ...choices(note).map((name) => {
       const button = document.createElement('button');
@@ -27,6 +38,19 @@ function showCard(): void {
       return button;
     }),
   );
+}
+
+function showTyped(): void {
+  nameEl.value = '';
+  nameEl.className = '';
+  setTypedDisabled(false);
+  nameEl.focus();
+}
+
+function setTypedDisabled(disabled: boolean): void {
+  for (const el of typedEl.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')) {
+    el.disabled = disabled;
+  }
 }
 
 function answer(name: string): void {
@@ -40,6 +64,8 @@ function answer(name: string): void {
     if (button.textContent === expected) button.className = 'correct';
     else if (button.textContent === name) button.className = 'wrong';
   }
+  nameEl.className = isCorrect ? 'correct' : 'wrong';
+  setTypedDisabled(true);
   feedbackEl.textContent = `${isCorrect ? 'Correct!' : 'Not quite.'} ${expected}: ${position(note)}`;
   scoreEl.textContent = `${correct} / ${total}`;
   nextEl.hidden = false;
@@ -50,6 +76,18 @@ function answer(name: string): void {
 document.addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   choicesEl.querySelectorAll('button')[Number(e.key) - 1]?.click();
+});
+
+typedEl.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = parseName(nameEl.value);
+  if (name) answer(name);
+  else feedbackEl.textContent = 'Type a letter from A to G, with # or b if needed.';
+});
+
+modesEl.addEventListener('change', (e) => {
+  mode = (e.target as HTMLInputElement).value;
+  showCard();
 });
 
 nextEl.addEventListener('click', showCard);

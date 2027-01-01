@@ -15,6 +15,12 @@ export function noteName(note: Note): string {
   return note.letter + note.accidental;
 }
 
+/** Reads a typed name such as "f#" as "F#", or undefined if it isn't a note name. */
+export function parseName(text: string): string | undefined {
+  const match = /^([a-g])([#b]?)$/i.exec(text.trim());
+  return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
+}
+
 export function toMidi(note: Note): number {
   return 12 * (note.octave + 1) + SEMITONES[note.letter] + SHIFT[note.accidental];
 }
