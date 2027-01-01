@@ -3,9 +3,9 @@ import { createInstrument, noteSets, place, position } from './instrument';
 import { fullName } from './note';
 
 // A guitar, to check that nothing depends on the mandolin's strings or range.
-const guitar = createInstrument(
-  'Guitar',
-  [
+const guitar = createInstrument({
+  name: 'Guitar',
+  strings: [
     { name: 'high E', midi: 64 },
     { name: 'B', midi: 59 },
     { name: 'G', midi: 55 },
@@ -13,8 +13,8 @@ const guitar = createInstrument(
     { name: 'A', midi: 45 },
     { name: 'low E', midi: 40 },
   ],
-  3,
-);
+  lastFret: 3,
+});
 
 test('works out the range and sets from the strings', () => {
   const sets = noteSets(guitar);
