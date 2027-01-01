@@ -17,8 +17,10 @@ afterEach(() => {
 /** A listener whose microphone is granted or refused by the given promise. */
 function setUp(permission: Promise<void>) {
   let pluck = (_midi: number): void => {};
-  vi.mocked(listen).mockImplementation((_signal, onMidi) => {
+  let unplug = (): void => {};
+  vi.mocked(listen).mockImplementation((_signal, onMidi, onLost) => {
     pluck = onMidi;
+    unplug = onLost;
     return permission;
   });
   const heard: number[] = [];
@@ -27,7 +29,7 @@ function setUp(permission: Promise<void>) {
     (midi) => heard.push(midi),
     () => statuses.push(listener.state.status),
   );
-  return { listener, heard, statuses, pluck: (midi: number) => pluck(midi) };
+  return { listener, heard, statuses, pluck: (midi: number) => pluck(midi), unplug: () => unplug() };
 }
 
 test('ignores the microphone until the last sound ends', async () => {
@@ -73,4 +75,14 @@ test('stays off if stopped while waiting for permission', async () => {
   expect(await started).toBe(false);
   expect(listener.state.status).toBe('off');
   expect(statuses).toEqual(['waiting']);
+});
+
+test('reports a lost microphone, even while a note plays', async () => {
+  const { listener, statuses, unplug } = setUp(Promise.resolve());
+  await listener.start();
+  listener.ignoreFor(1000);
+  unplug();
+  vi.advanceTimersByTime(1000);
+  expect(listener.state).toMatchObject({ status: 'failed', problem: expect.stringContaining('disconnected') });
+  expect(statuses).toEqual(['waiting', 'listening', 'playing', 'failed']);
 });

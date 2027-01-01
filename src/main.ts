@@ -2,7 +2,7 @@ import { createListener } from './listener';
 import { ALL_NOTES, NOTE_SETS, SET_GROUPS, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
-import { accidentalChoices, choices, nextNote } from './quiz';
+import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
 import { playNote } from './sound';
 import { drawNote } from './stave';
 import {
@@ -55,7 +55,6 @@ let running = false;
 let answered = false;
 let nextCardTimer = 0;
 let note: Note;
-let progress = loadProgress();
 let wrongTries = 0;
 let shownAt = 0;
 
@@ -80,7 +79,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  if (running) note = nextNote(NOTE_SETS[set].notes, progress.weights, note);
+  if (running) note = nextNote(NOTE_SETS[set].notes, loadProgress().weights, note);
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
@@ -115,8 +114,9 @@ function showNext(text: string, key: 'Enter' | 'S'): void {
 }
 
 function showTracker(): void {
-  trackerEl.hidden = Object.keys(progress.results).length === 0;
-  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, progress.results);
+  const { results } = loadProgress();
+  trackerEl.hidden = Object.keys(results).length === 0;
+  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, results);
 }
 
 type Look = '' | 'correct' | 'wrong' | 'mic' | 'mic heard' | 'mic failed';
@@ -156,10 +156,11 @@ function drawSets(): void {
 }
 
 function showChoices(): void {
-  const hasAccidentals = NOTE_SETS[set].notes.some((n) => n.accidental);
+  const { key, notes } = NOTE_SETS[set];
+  const hasAccidentals = notes.some((n) => n.accidental);
   const help = `Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`;
   showFeedback(hasKeyboard.matches ? help : ASK);
-  const names = hasAccidentals ? accidentalChoices(note) : choices(note);
+  const names = key ? keyChoices(note) : hasAccidentals ? accidentalChoices(note) : choices(note);
   choicesEl.replaceChildren(
     ...names.map((name) => {
       const button = document.createElement('button');
@@ -243,8 +244,8 @@ function finish(isCorrect: boolean): void {
   clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
-  progress = recordAnswer(progress, { note, mode, isCorrect, wrongTries, seconds });
-  saveProgress(progress);
+  // Loaded each time, so that two open tabs don't overwrite each other's results.
+  saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(note)}`);
@@ -261,7 +262,10 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
-    if (!handled && (answered || !running)) nextEl.click();
+    if (!handled && (answered || !running)) {
+      e.preventDefault(); // or it would also submit the text box, which has just been focused
+      nextEl.click();
+    }
     return;
   }
   if (e.key === 'Escape') {
@@ -302,17 +306,20 @@ modesEl.addEventListener('change', (e) => {
 
 drawSets();
 showSet();
-menuEl.addEventListener('click', () => settingsEl.showModal());
+menuEl.addEventListener('click', () => {
+  if (running) stop(); // the card is out of reach behind the settings
+  settingsEl.showModal();
+});
 settingsEl.addEventListener('click', (e) => {
   if (e.target === settingsEl) settingsEl.close(); // clicked outside the menu
 });
 settingsEl.addEventListener('close', () => {
+  menuEl.blur(); // so Enter presses Start
   const chosen = settingsEl.returnValue;
   if (!chosen || chosen === set) return;
   set = chosen;
   saveSet(set);
   showSet();
-  menuEl.blur(); // so Enter presses Next again
   showCard();
 });
 
@@ -338,8 +345,7 @@ hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 
 resetEl.addEventListener('click', () => {
   if (!confirm("Clear the results for all notes? This can't be undone.")) return;
-  progress = NO_PROGRESS;
-  saveProgress(progress);
+  saveProgress(NO_PROGRESS);
   showTracker();
 });
 
@@ -360,5 +366,6 @@ isWide.addEventListener('change', () => (trackerEl.open = isWide.matches));
 showTracker();
 
 // VexFlow measures text as it draws, so its fonts have to be loaded first.
-await Promise.all(['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)));
+// If one can't load, its fallback has to do.
+await Promise.allSettled(['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)));
 showCard();

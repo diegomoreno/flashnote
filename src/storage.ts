@@ -9,8 +9,11 @@ const THEME_KEY = 'flashnote.theme'; // also read in index.html
 const SHOW_ANSWER_KEY = 'flashnote.showAnswer';
 
 export function loadProgress(): Progress {
-  const saved = localStorage.getItem(PROGRESS_KEY);
-  return saved ? JSON.parse(saved) : NO_PROGRESS;
+  try {
+    return { ...NO_PROGRESS, ...JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}') };
+  } catch {
+    return NO_PROGRESS; // not valid JSON
+  }
 }
 
 export function saveProgress(progress: Progress): void {
@@ -45,7 +48,8 @@ export function saveAutoplay(play: boolean): void {
 
 /** The chosen theme: system, light or dark. */
 export function loadTheme(): string {
-  return localStorage.getItem(THEME_KEY) ?? 'system';
+  const saved = localStorage.getItem(THEME_KEY);
+  return saved === 'light' || saved === 'dark' ? saved : 'system';
 }
 
 export function saveTheme(theme: string): void {

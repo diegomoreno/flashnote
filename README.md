@@ -2,7 +2,7 @@
 
 Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by multiple choice or typing, and the app shows where to play it.
 
-Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Leaving the page stops it too.
+Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Opening the settings or leaving the page stops it too.
 
 Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
@@ -20,9 +20,10 @@ Covers first position, G3 to B5. In Multiple Choice, click a note or press its l
 
 ```sh
 npm install
-npm run dev    # start the app
-npm test       # run unit tests
-npm run build  # type-check and build to dist/
+npm run dev           # start the app
+npm test              # run unit tests
+npm run test:browser  # test the app in Chrome, which has to be installed
+npm run build         # type-check and build to dist/
 ```
 
 Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.

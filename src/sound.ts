@@ -12,6 +12,7 @@ let context: AudioContext | undefined;
 export function playNote(midi: number): number {
   // Created on first use, because browsers block sound until the page is clicked or a key is pressed.
   context ??= new AudioContext();
+  void context.resume(); // the browser can suspend it, such as during a phone call
   const now = context.currentTime;
   const end = now + SECONDS;
   const hz = midiToHz(midi);

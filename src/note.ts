@@ -26,7 +26,7 @@ export function parseName(text: string): string | undefined {
   return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
 }
 
-const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+export const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 
 /** Name with the octave, e.g. "F#4", or "Gb4" if spelled with flats. */

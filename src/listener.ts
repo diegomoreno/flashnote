@@ -48,9 +48,16 @@ export function createListener(onMidi: (midi: number) => void, onChange: () => v
       const { signal } = mic;
       change({ status: 'waiting' });
       try {
-        await listen(signal, (midi) => {
-          if (state.status === 'listening') onMidi(midi);
-        });
+        await listen(
+          signal,
+          (midi) => {
+            if (state.status === 'listening') onMidi(midi);
+          },
+          () => {
+            stop();
+            change({ status: 'failed', problem: 'Microphone disconnected. Connect it again, then press Stop and Start.' });
+          },
+        );
         if (signal.aborted) return false;
         resume();
         return true;
