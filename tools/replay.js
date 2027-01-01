@@ -3,6 +3,8 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'vite';
 
+/** @typedef {{ text: string, midi: number | null, start: number }} Step As saved by record.ts. */
+
 const FRAMES_PER_SECOND = 60; // as often as the app reads the microphone
 
 const server = await createServer({
@@ -15,8 +17,10 @@ const { mandolin } = await server.ssrLoadModule('/src/instruments/mandolin.ts');
 const { midiName } = await server.ssrLoadModule('/src/note.ts');
 
 for (const file of process.argv.slice(2)) {
+  /** @type {{ sampleRate: number, steps: Step[], float32: string }} */
   const { sampleRate, steps, float32 } = JSON.parse(await readFile(file, 'utf8'));
   const samples = new Float32Array(new Uint8Array(Buffer.from(float32, 'base64')).buffer);
+  /** @type {string[][]} */
   const heard = steps.map(() => []);
   const detectPluck = createPluckDetector(mandolin);
   for (let end = FRAME_SIZE; end <= samples.length; end += sampleRate / FRAMES_PER_SECOND) {
