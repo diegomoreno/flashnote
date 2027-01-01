@@ -403,10 +403,12 @@ test('changes the practice set and remembers it', async ({ page }) => {
   await expect(page.locator('#sets [aria-pressed=true]')).toHaveText('Key of G');
 });
 
-test('publishes the music font license', async ({ request }) => {
-  const license = await request.get('bravura-license.txt');
-  expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
-});
+for (const font of ['bravura', 'bricolage-grotesque']) {
+  test(`publishes the ${font} license`, async ({ request }) => {
+    const license = await request.get(`${font}-license.txt`);
+    expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
+  });
+}
 
 test('changes the theme and remembers it', async ({ page }) => {
   await open(page);
