@@ -1,5 +1,5 @@
+import { createListener } from './listener';
 import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
-import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import {
   loadAutoplay,
@@ -41,20 +41,19 @@ const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 const NEXT_CARD_MS = 1500;
 
 let mode = 'choice';
-let mic = new AbortController();
-let listening = false;
 let answered = false;
-let timer = 0;
+let nextCardTimer = 0;
 let note: Note;
 let weights = loadWeights();
 let results = loadResults();
 let pace = loadPace();
 let wrongTries = 0;
 let shownAt = 0;
-let deafUntil = 0; // ignores the microphone while the app itself is playing a note
+
+const listener = createListener(hear, showListener);
 
 function showCard(): void {
-  clearTimeout(timer);
+  clearTimeout(nextCardTimer);
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
@@ -67,7 +66,7 @@ function showCard(): void {
   typedEl.hidden = mode !== 'text';
   if (mode === 'text') showTyped();
   else if (mode === 'choice') showChoices();
-  else if (listening) showPlaying();
+  else showListener();
 }
 
 /** Testing aid, set from the browser console with `localStorage.showAnswer = true`. */
@@ -120,34 +119,28 @@ function setTypedDisabled(disabled: boolean): void {
   }
 }
 
-async function startMic(): Promise<void> {
-  mic = new AbortController();
-  const { signal } = mic;
-  showFeedback('Waiting for the microphone…');
-  try {
-    await listen(signal, hear);
-    if (signal.aborted) return;
-    listening = true;
-    shownAt = performance.now(); // don't count the wait for permission
-    showPlaying();
-  } catch (error) {
-    console.error(error);
-    if (!signal.aborted) showFeedback(micProblem(error));
-  }
+async function startListener(): Promise<void> {
+  if (await listener.start()) shownAt = performance.now(); // don't count the wait for permission
 }
 
-function showPlaying(): void {
-  showFeedback('Listening. Play the note.');
+/** Shows what the microphone is doing, unless the card's answer is on screen. */
+function showListener(): void {
+  if (answered) return;
+  const { state } = listener;
+  if (state.status === 'failed') showFeedback(state.problem);
+  else if (state.status === 'waiting') showFeedback('Waiting for the microphone…');
+  else if (state.status === 'playing') showFeedback('Playing the note…');
+  else if (state.status === 'listening') showFeedback('Listening. Play the note.');
   nextEl.textContent = 'Show answer';
-  nextEl.hidden = false;
+  nextEl.hidden = state.status !== 'listening' && state.status !== 'playing';
 }
 
 /** Wrong notes don't count against the player: only asking for the answer does. */
 function hear(midi: number): void {
-  if (answered || performance.now() < deafUntil) return;
+  if (answered) return;
   if (midi === toMidi(note)) {
     finish(true);
-    timer = setTimeout(showCard, NEXT_CARD_MS);
+    nextCardTimer = setTimeout(showCard, NEXT_CARD_MS);
   } else {
     wrongTries++; // added to the tracker once answered, so it doesn't give the note away
     showFeedback(`Heard ${midiName(midi, note.accidental === 'b')}. Try again.`, 'wrong');
@@ -155,20 +148,7 @@ function hear(midi: number): void {
 }
 
 function playSound(): void {
-  const ms = playNote(toMidi(note));
-  if (!listening) return;
-  deafUntil = performance.now() + ms;
-  if (answered) return;
-  showFeedback('Playing the note…');
-  clearTimeout(timer);
-  timer = setTimeout(showPlaying, ms);
-}
-
-function micProblem(error: unknown): string {
-  const name = error instanceof Error ? error.name : '';
-  if (name === 'NotAllowedError') return 'Microphone blocked. Allow it in your browser, then reload the page.';
-  if (name === 'NotFoundError') return 'No microphone found.';
-  return "Couldn't start the microphone.";
+  listener.ignoreFor(playNote(toMidi(note)));
 }
 
 function answer(name: string): void {
@@ -188,7 +168,7 @@ function answer(name: string): void {
 
 /** Records the result and shows the answer. */
 function finish(isCorrect: boolean): void {
-  clearTimeout(timer);
+  clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
   const slow = isSlow(seconds, pace[mode]);
@@ -240,11 +220,10 @@ typedEl.addEventListener('submit', (e) => {
 
 modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value;
-  mic.abort();
-  listening = false;
+  listener.stop();
   autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
   showCard();
-  if (mode === 'mic') startMic();
+  if (mode === 'mic') startListener();
 });
 
 setEl.append(...Object.keys(NOTE_SETS).map((name) => new Option(name, name, false, name === loadSet())));
