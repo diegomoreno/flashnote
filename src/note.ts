@@ -7,6 +7,12 @@ export interface Note {
   octave: number;
 }
 
+/** Leaves out E#, B#, Cb and Fb, which are rare names for natural notes. */
+export const ACCIDENTAL_LETTERS: Record<'#' | 'b', readonly Letter[]> = {
+  '#': ['C', 'D', 'F', 'G', 'A'],
+  b: ['D', 'E', 'G', 'A', 'B'],
+};
+
 const SEMITONES: Record<Letter, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const SHIFT = { '': 0, '#': 1, b: -1 };
 
@@ -26,8 +32,9 @@ export function parseName(text: string): string | undefined {
   return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
 }
 
-export const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+/** The twelve names from C to B. */
+export const SHARP_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS['#'].includes(l) ? [l, `${l}#`] : [l]));
+const FLAT_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS.b.includes(l) ? [`${l}b`, l] : [l]));
 
 /** E.g. "F#4", or "Gb4" with flats. */
 export function midiName(midi: number, useFlats = false): string {

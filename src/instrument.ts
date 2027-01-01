@@ -1,4 +1,4 @@
-import { LETTERS, toMidi, type Letter, type Note } from './note';
+import { ACCIDENTAL_LETTERS, LETTERS, toMidi, type Letter, type Note } from './note';
 
 export interface InstrumentString {
   name: string;
@@ -45,9 +45,8 @@ export function createInstrument({ name, strings, lastFret }: InstrumentOptions)
   const highest = strings[0].midi + lastFret;
 
   const naturals = inRange(LETTERS, '');
-  // Left out: E#, B#, Cb and Fb, which are rare names for natural notes.
-  const sharps = inRange(['C', 'D', 'F', 'G', 'A'], '#');
-  const flats = inRange(['D', 'E', 'G', 'A', 'B'], 'b');
+  const sharps = inRange(ACCIDENTAL_LETTERS['#'], '#');
+  const flats = inRange(ACCIDENTAL_LETTERS.b, 'b');
   const notes = [...naturals, ...sharps, ...flats].sort((a, b) => toMidi(a) - toMidi(b));
 
   function inRange(letters: readonly Letter[], accidental: Note['accidental']): Note[] {
