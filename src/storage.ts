@@ -5,6 +5,7 @@ const PROGRESS_KEY = 'flashnote.progress';
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
 const AUTOPLAY_KEY = 'flashnote.autoplay';
+const THEME_KEY = 'flashnote.theme'; // also read in index.html
 const SHOW_ANSWER_KEY = 'flashnote.showAnswer';
 
 export function loadProgress(): Progress {
@@ -40,6 +41,15 @@ export function loadAutoplay(): boolean {
 
 export function saveAutoplay(play: boolean): void {
   localStorage.setItem(AUTOPLAY_KEY, String(play));
+}
+
+/** The chosen theme: system, light or dark. */
+export function loadTheme(): string {
+  return localStorage.getItem(THEME_KEY) ?? 'system';
+}
+
+export function saveTheme(theme: string): void {
+  localStorage.setItem(THEME_KEY, theme);
 }
 
 /** Testing aid that's only set from the browser console. See the README. */

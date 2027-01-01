@@ -4,7 +4,7 @@ Flash cards for learning to read the treble clef on a mandolin. A note is drawn 
 
 Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
-Use the Practice menu to focus on a few notes: the open strings, one string at a time, sharps and flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff.
+Open the settings at the top to focus on a few notes: the open strings, one string at a time, sharps and flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff. The theme follows your system unless you choose Light or Dark there too.
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
