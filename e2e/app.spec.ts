@@ -60,6 +60,24 @@ test('starts, answers and moves on with the keyboard', async ({ page }) => {
   await expect(page.locator('#choices button:enabled')).toHaveCount(4);
 });
 
+for (const { set, sign, modifier, other } of [
+  { set: 'Sharps', sign: '#', modifier: 'Shift', other: 'Control' },
+  { set: 'Flats', sign: 'b', modifier: 'Control', other: 'Shift' },
+]) {
+  test(`answers with ${modifier} for ${sign}`, async ({ page }) => {
+    await page.addInitScript((name) => localStorage.setItem('flashnote.set', name), set);
+    await open(page);
+    await page.keyboard.press('Enter');
+    await expect(feedback(page)).toHaveText('Click a note or type it. Use Shift for # or Control for b.');
+    const choice = page.locator('#choices button', { hasText: sign }).first();
+    const [letter] = (await choice.textContent())!;
+    await page.keyboard.press(`${other}+Key${letter}`);
+    await expect(page.locator('#choices button:enabled')).toHaveCount(4);
+    await page.keyboard.press(`${modifier}+Key${letter}`);
+    await expect(choice).toHaveClass(/correct|wrong/);
+  });
+}
+
 test('makes messages bold only once there is a result', async ({ page }) => {
   await open(page);
   const message = feedback(page).locator('strong');

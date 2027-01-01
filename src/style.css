@@ -349,6 +349,7 @@ button:disabled,
   font-size: 1.125rem;
   line-height: 1.3;
   text-align: center;
+  text-wrap: balance;
 }
 
 #feedback strong {
@@ -527,6 +528,11 @@ kbd,
     system-ui,
     sans-serif;
   color: var(--ink-soft);
+}
+
+/* Part of a sentence, so it can't be left out. */
+#feedback kbd {
+  display: inline;
 }
 
 /* Shows the shortcuts, except on touch screens and where they don't fit. */

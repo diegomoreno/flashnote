@@ -1,7 +1,7 @@
 import { position } from './instrument';
 import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
+import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
 import { createSettings } from './settings';
@@ -39,6 +39,8 @@ const stopEl = document.querySelector<HTMLButtonElement>('#stop')!;
 const NEXT_CARD_MS = 1500;
 
 const ASK = 'Which note is this?';
+const KEYBOARD_HELP = document.createElement('span');
+KEYBOARD_HELP.innerHTML = 'Click a note or type it. Use <kbd>Shift</kbd> for # or <kbd>Control</kbd> for b.';
 const hasKeyboard = matchMedia('(any-pointer: fine)');
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
@@ -134,10 +136,10 @@ function showTracker(): void {
 
 type Look = '' | 'correct' | 'wrong' | 'mic' | 'mic heard' | 'mic failed';
 
-function showFeedback(text: string, look: Look = '', details = ''): void {
+function showFeedback(text: string | Node, look: Look = '', details = ''): void {
   const message = document.createElement('span');
   const lead = document.createElement('strong');
-  lead.textContent = text;
+  lead.append(text);
   message.append(lead, ` ${details}`);
   feedbackEl.replaceChildren(message);
   feedbackEl.className = look;
@@ -146,9 +148,8 @@ function showFeedback(text: string, look: Look = '', details = ''): void {
 function showChoices(): void {
   const { key, notes } = settings.set;
   const hasAccidentals = notes.some((n) => n.accidental);
-  const help = `Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`;
-  showFeedback(hasKeyboard.matches ? help : ASK);
   const names = key ? keyChoices(note) : hasAccidentals ? accidentalChoices(note) : choices(note);
+  showFeedback(hasKeyboard.matches ? KEYBOARD_HELP : ASK);
   choicesEl.replaceChildren(
     ...names.map((name) => {
       const button = document.createElement('button');
@@ -251,7 +252,16 @@ function finish(isCorrect: boolean): void {
 // Show answer has its own key, because in Play It the next card can appear just as you press Enter.
 document.addEventListener('keydown', (e) => {
   if (settings.isOpen) return;
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || e.metaKey || e.altKey) return;
+  const key = e.key.toUpperCase();
+  if (e.ctrlKey) {
+    const isFlat = !e.shiftKey && ACCIDENTAL_LETTERS.b.some((letter) => letter === key);
+    if (isFlat && mode === 'choice' && running && !answered) {
+      e.preventDefault(); // or a flat that isn't offered could open a browser menu
+      pressChoice(`${key}b`);
+    }
+    return;
+  }
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
@@ -265,7 +275,6 @@ document.addEventListener('keydown', (e) => {
     if (running) stop();
     return;
   }
-  const key = e.key.toUpperCase();
   if (key === 'S') {
     if (running && !answered && !nextEl.hidden) nextEl.click();
     return;
@@ -276,11 +285,12 @@ document.addEventListener('keydown', (e) => {
     else hearEl.click();
     return;
   }
-  for (const button of choicesEl.querySelectorAll('button')) {
-    const [letter, accidental] = button.textContent!;
-    if (letter === key && e.shiftKey === !!accidental) return button.click();
-  }
+  pressChoice(e.shiftKey ? `${key}#` : key);
 });
+
+function pressChoice(name: string): void {
+  [...choicesEl.querySelectorAll('button')].find((button) => button.textContent === name)?.click();
+}
 
 typedEl.addEventListener('submit', (e) => {
   e.preventDefault();
