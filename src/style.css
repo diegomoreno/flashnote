@@ -173,3 +173,8 @@ button.wrong,
   color: light-dark(#c62a2f, #ff9592);
   font-weight: bold;
 }
+
+#reset {
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+}

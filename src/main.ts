@@ -15,6 +15,7 @@ const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
 const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const trackerEl = document.querySelector<HTMLDetailsElement>('#tracker')!;
+const resetEl = document.querySelector<HTMLButtonElement>('#reset')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 
 // Long enough to read where the note is before the next card.
@@ -192,6 +193,15 @@ setEl.addEventListener('change', () => {
   saveSet(setEl.value);
   setEl.blur(); // so letter keys answer the card again
   showCard();
+});
+
+resetEl.addEventListener('click', () => {
+  if (!confirm("Clear the results for all notes? This can't be undone.")) return;
+  results = {};
+  weights = {};
+  saveResults(results);
+  saveWeights(weights);
+  showTracker();
 });
 
 nextEl.addEventListener('click', () => {
