@@ -93,3 +93,9 @@ test('checks a typed note', async ({ page }) => {
   await expect(feedback(page)).toHaveClass(/correct|wrong/);
   expect(await seen(page)).toBe(1);
 });
+
+test("starts when the text font can't load", async ({ page }) => {
+  await page.route('**/*.woff2', (route) => route.abort());
+  await open(page);
+  await expect(page.locator('#stave svg')).toBeVisible();
+});
