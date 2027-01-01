@@ -1,12 +1,12 @@
 # Flashnote
 
-Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by choosing or typing, and the app shows where to play it.
+Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by multiple choice or typing, and the app shows where to play it.
 
 Choose Playing to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
 Notes you miss come up more often until you get them right three times. The table under the card tracks each note. Both are remembered in your browser.
 
-Covers the natural notes in first position, G3 to B5. When choosing, click a note or press its letter. When typing, press Enter to check. Enter also moves to the next card.
+Covers the natural notes in first position, G3 to B5. In Multiple Choice, click a note or press its letter. When typing, press Enter to check. Enter also moves to the next card.
 
 ## Develop
 
