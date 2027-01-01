@@ -269,16 +269,14 @@ function finish(isCorrect: boolean): void {
 // Show answer has its own key, because in Play It the next card can appear just as you press Enter.
 document.addEventListener('keydown', (e) => {
   if (settings.isOpen) return;
-  if (e.repeat || e.metaKey || e.altKey) return;
   const key = e.key.toUpperCase();
-  if (e.ctrlKey) {
-    const isFlat = !e.shiftKey && ACCIDENTAL_LETTERS.b.some((letter) => letter === key);
-    if (isFlat && mode === 'choice' && running && !answered) {
-      e.preventDefault(); // or a flat that isn't offered could open a browser menu
-      pressChoice(`${key}b`);
-    }
+  const isFlat = ACCIDENTAL_LETTERS.b.some((letter) => letter === key);
+  if (isFlat && mode === 'choice' && running && e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey) {
+    e.preventDefault(); // even once answered, or holding the keys could open a browser menu
+    if (!e.repeat) pressChoice(`${key}b`);
     return;
   }
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');

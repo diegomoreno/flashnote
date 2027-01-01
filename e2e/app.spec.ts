@@ -139,6 +139,21 @@ test('takes a fret typed with Shift in Find It', async ({ page }) => {
   await expect(page.locator('#choices button', { hasText: 'Fret 1' })).toHaveClass('wrong');
 });
 
+test('blocks browser shortcuts while Control is held after answering a flat', async ({ page }) => {
+  await dealLowest(page, 'Flats');
+  await open(page);
+  await next(page).click();
+  await page.evaluate(() => {
+    const blocked: boolean[] = [];
+    Object.assign(window, { blocked });
+    window.addEventListener('keydown', (e) => e.key === 'd' && blocked.push(e.defaultPrevented));
+  });
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 3; i++) await page.keyboard.down('d'); // the second and third are repeats
+  await expect(page.locator('#choices button', { hasText: 'D♭' })).toHaveClass('wrong');
+  expect(await page.evaluate('blocked')).toEqual([true, true, true]);
+});
+
 test('makes messages bold only once there is a result', async ({ page }) => {
   await open(page);
   const message = feedback(page).locator('strong');
