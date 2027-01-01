@@ -1,4 +1,4 @@
-import { NATURALS, NOTE_SETS, place, position } from './mandolin';
+import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import {
@@ -11,7 +11,7 @@ import {
   saveShowTab,
   saveWeights,
 } from './progress';
-import { choices, nextNote, updateResults, updateWeights } from './quiz';
+import { accidentalChoices, choices, nextNote, updateResults, updateWeights } from './quiz';
 import { drawNote } from './stave';
 import { drawTracker } from './tracker';
 
@@ -68,7 +68,7 @@ function drawCard(): void {
 
 function showTracker(): void {
   trackerEl.hidden = Object.keys(results).length === 0;
-  drawTracker(trackerEl.querySelector('tbody')!, NATURALS, results);
+  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, results);
 }
 
 function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
@@ -77,9 +77,11 @@ function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void
 }
 
 function showChoices(): void {
-  showFeedback('Click a note or press its letter.');
+  const hasAccidentals = NOTE_SETS[setEl.value].some((n) => n.accidental);
+  showFeedback(`Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`);
+  const names = hasAccidentals ? accidentalChoices(note) : choices(note);
   choicesEl.replaceChildren(
-    ...choices(note).map((name) => {
+    ...names.map((name) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = name;
@@ -131,7 +133,7 @@ function hear(midi: number): void {
     timer = setTimeout(showCard, NEXT_CARD_MS);
   } else {
     wrongTries++; // added to the tracker once answered, so it doesn't give the note away
-    showFeedback(`Heard ${midiName(midi)}. Try again.`, 'wrong');
+    showFeedback(`Heard ${midiName(midi, note.accidental === 'b')}. Try again.`, 'wrong');
   }
 }
 
@@ -170,7 +172,8 @@ function finish(isCorrect: boolean): void {
   nextEl.hidden = false;
 }
 
-// Enter presses Next or Show answer. T shows or hides the tab. A letter key picks the choice with that letter.
+// Enter presses Next or Show answer. T shows or hides the tab. A letter picks that choice,
+// with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
   if (e.target === setEl) return; // letters search the menu there
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -187,8 +190,8 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   for (const button of choicesEl.querySelectorAll('button')) {
-    // Choices never share a letter, so "F" is enough to pick "F#".
-    if (button.textContent![0] === key) return button.click();
+    const [letter, accidental] = button.textContent!;
+    if (letter === key && e.shiftKey === !!accidental) return button.click();
   }
 });
 

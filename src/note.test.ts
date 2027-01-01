@@ -20,5 +20,6 @@ test('reads typed note names', () => {
 test('names MIDI numbers', () => {
   expect(midiName(55)).toBe('G3');
   expect(midiName(66)).toBe('F#4');
+  expect(midiName(66, true)).toBe('Gb4');
   expect(midiName(83)).toBe('B5');
 });

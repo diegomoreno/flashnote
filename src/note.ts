@@ -26,9 +26,12 @@ export function parseName(text: string): string | undefined {
   return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
 }
 
-/** Name with the octave, e.g. "F#4". A MIDI number has no spelling, so this uses sharps. */
-export function midiName(midi: number): string {
-  const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+
+/** Name with the octave, e.g. "F#4", or "Gb4" if spelled with flats. */
+export function midiName(midi: number, useFlats = false): string {
+  const names = useFlats ? FLAT_NAMES : SHARP_NAMES;
   return names[midi % 12] + (Math.floor(midi / 12) - 1);
 }
 

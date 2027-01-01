@@ -47,6 +47,10 @@ h1 {
   margin-bottom: 1rem;
 }
 
+#options label {
+  white-space: nowrap;
+}
+
 #set {
   margin-left: 0.25rem;
   padding: 0.25rem;

@@ -24,6 +24,8 @@ test('groups notes into sets', () => {
     'D string': 'D4 E4 F4 G4',
     'A string': 'A4 B4 C5 D5',
     'E string': 'E5 F5 G5 A5 B5',
+    Sharps: 'G#3 A#3 C#4 D#4 F#4 G#4 A#4 C#5 D#5 F#5 G#5 A#5',
+    Flats: 'Ab3 Bb3 Db4 Eb4 Gb4 Ab4 Bb4 Db5 Eb5 Gb5 Ab5 Bb5',
   });
 });
 
