@@ -217,6 +217,41 @@ for (const progress of ['{}', 'not JSON']) {
   });
 }
 
+test('keeps progress saved without a version, and adds one', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const results = { A4: { right: 2, missed: 1, wrongTries: 0, times: [1, 2] } };
+    localStorage.setItem('flashnote.progress', JSON.stringify({ weights: {}, results, pace: {} }));
+  });
+  await page.reload();
+  await expect(next(page)).toHaveText('Start');
+  expect(await seen(page)).toBe(3);
+  await next(page).click();
+  await page.locator('#choices button').first().click();
+  expect(await seen(page)).toBe(4);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('flashnote.progress')!).version)).toBe(1);
+});
+
+test('shows the answer in Play It with S', async ({ page }) => {
+  await fakeMicrophone(page);
+  await open(page);
+  await page.getByLabel('Play It').check();
+  await expect(page.locator('#autoplay-option')).toBeHidden();
+  await next(page).click();
+  await expect(feedback(page)).toContainText('Listening');
+  await page.keyboard.press('s');
+  await expect(feedback(page)).toContainText('Answer:');
+  // Switching modes mid-practice swaps the controls.
+  await page.getByLabel('Type It').check();
+  await expect(page.locator('#typed')).toBeVisible();
+  await expect(page.locator('#autoplay-option')).toBeVisible();
+  await page.getByLabel('Multiple Choice').check();
+  await expect(page.locator('#typed')).toBeHidden();
+  await expect(page.locator('#choices button')).toHaveCount(4);
+  await page.getByLabel('Play It').check();
+  await expect(feedback(page)).toContainText('Listening');
+});
+
 test('works when the browser blocks storage', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
