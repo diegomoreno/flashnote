@@ -105,7 +105,7 @@ Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 t
 
 ## Staff and tab
 
-[`src/stave.ts`](src/stave.ts) draws these with VexFlow, using the same color variables.
+[`src/stave.ts`](src/stave.ts) draws these as an SVG, using the same color variables. The clef, note and accidentals are outlines from the [Bravura](https://github.com/steinbergmedia/bravura) font, kept in [`src/glyphs.ts`](src/glyphs.ts).
 
 - The staff is `--ink`. Tab lines are `--line`, so the staff stands out.
 - The note is always in the same place, with or without a sharp or flat.
