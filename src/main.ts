@@ -1,33 +1,25 @@
 import { createListener } from './listener';
-import { ALL_NOTES, NOTE_SETS, SET_GROUPS, position } from './mandolin';
+import { ALL_NOTES, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
+import { createSettings } from './settings';
 import { playNote } from './sound';
 import { drawNote } from './stave';
 import {
   loadAutoplay,
   loadProgress,
-  loadSet,
   loadShowAnswer,
   loadShowTab,
-  loadTheme,
   saveAutoplay,
   saveProgress,
-  saveSet,
   saveShowTab,
-  saveTheme,
 } from './storage';
 import { drawTracker } from './tracker';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
-const menuEl = document.querySelector<HTMLButtonElement>('#menu')!;
-const setEl = document.querySelector<HTMLSpanElement>('#set')!;
-const settingsEl = document.querySelector<HTMLDialogElement>('#settings')!;
-const setsEl = document.querySelector<HTMLFormElement>('#sets')!;
-const themeEl = document.querySelector<HTMLFieldSetElement>('#theme')!;
 const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
 const autoplayOptionEl = document.querySelector<HTMLLabelElement>('#autoplay-option')!;
 const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
@@ -49,8 +41,6 @@ const hasKeyboard = matchMedia('(any-pointer: fine)'); // as in style.css
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
 let mode: Mode = 'choice';
-let set = loadSet() ?? '';
-if (!Object.hasOwn(NOTE_SETS, set)) set = Object.keys(NOTE_SETS)[0];
 let running = false;
 let answered = false;
 let nextCardTimer = 0;
@@ -59,6 +49,8 @@ let wrongTries = 0;
 let shownAt = 0;
 
 const listener = createListener(hear, showListener);
+// Opening the settings stops practice, because the card is out of reach behind them.
+const settings = createSettings(() => running && stop(), showCard);
 
 function start(): void {
   running = true;
@@ -79,7 +71,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  if (running) note = nextNote(NOTE_SETS[set].notes, loadProgress().weights, note);
+  if (running) note = nextNote(settings.set.notes, loadProgress().weights, note);
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
@@ -96,7 +88,7 @@ function showCard(): void {
 }
 
 function drawCard(): void {
-  drawNote(staveEl, running ? note : undefined, { key: NOTE_SETS[set].key, tab: tabEl.checked });
+  drawNote(staveEl, running ? note : undefined, { key: settings.set.key, tab: tabEl.checked });
   staveEl.ariaLabel = running ? 'A note on the treble clef' : 'An empty treble clef staff';
 }
 
@@ -131,32 +123,8 @@ function showFeedback(text: string, look: Look = '', details = ''): void {
   feedbackEl.className = look;
 }
 
-function showSet(): void {
-  setEl.textContent = set;
-  menuEl.ariaLabel = `Settings: ${set}`;
-  for (const button of setsEl.querySelectorAll('button')) {
-    button.ariaPressed = String(button.value === set);
-  }
-}
-
-function drawSets(): void {
-  for (const [heading, sets] of Object.entries(SET_GROUPS)) {
-    const section = document.createElement('section');
-    const title = document.createElement('h3');
-    title.textContent = heading;
-    const buttons = Object.keys(sets).map((name) => {
-      const button = document.createElement('button');
-      button.value = name;
-      button.textContent = name;
-      return button;
-    });
-    section.append(title, ...buttons);
-    setsEl.append(section);
-  }
-}
-
 function showChoices(): void {
-  const { key, notes } = NOTE_SETS[set];
+  const { key, notes } = settings.set;
   const hasAccidentals = notes.some((n) => n.accidental);
   const help = `Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`;
   showFeedback(hasKeyboard.matches ? help : ASK);
@@ -257,7 +225,7 @@ function finish(isCorrect: boolean): void {
 // the note.
 // A letter picks that choice, with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
-  if (settingsEl.open) return;
+  if (settings.isOpen) return;
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
@@ -302,32 +270,6 @@ modesEl.addEventListener('change', (e) => {
   autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
   showCard();
   if (running && mode === 'mic') startListener();
-});
-
-drawSets();
-showSet();
-menuEl.addEventListener('click', () => {
-  if (running) stop(); // the card is out of reach behind the settings
-  settingsEl.showModal();
-});
-settingsEl.addEventListener('click', (e) => {
-  if (e.target === settingsEl) settingsEl.close(); // clicked outside the menu
-});
-settingsEl.addEventListener('close', () => {
-  menuEl.blur(); // so Enter presses Start
-  const chosen = settingsEl.returnValue;
-  if (!chosen || chosen === set) return;
-  set = chosen;
-  saveSet(set);
-  showSet();
-  showCard();
-});
-
-themeEl.querySelector<HTMLInputElement>(`[value='${loadTheme()}']`)!.checked = true;
-themeEl.addEventListener('change', (e) => {
-  const theme = (e.target as HTMLInputElement).value;
-  document.documentElement.dataset.theme = theme; // see style.css
-  saveTheme(theme);
 });
 
 tabEl.checked = loadShowTab();

@@ -191,3 +191,29 @@ for (const progress of ['{}', 'not JSON']) {
     await expect(page.locator('#theme [value=system]')).toBeChecked();
   });
 }
+
+test('changes the practice set and remembers it', async ({ page }) => {
+  await open(page);
+  await page.locator('#menu').click();
+  await page.getByRole('button', { name: 'Key of G' }).click();
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(page.locator('#set')).toHaveText('Key of G');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#choices button', { hasText: '#' })).not.toHaveCount(0);
+
+  await page.reload();
+  await expect(next(page)).toHaveText('Start');
+  await page.getByRole('button', { name: 'Settings: Key of G' }).click();
+  await expect(page.locator('#sets [aria-pressed=true]')).toHaveText('Key of G');
+});
+
+test('changes the theme and remembers it', async ({ page }) => {
+  await open(page);
+  await page.locator('#menu').click();
+  await page.getByLabel('Dark').check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(next(page)).toHaveText('Start');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme [value=dark]')).toBeChecked();
+});
