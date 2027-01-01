@@ -1,0 +1,83 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+#stave {
+  background: white; /* the notation is drawn in black */
+  border: 1px solid #8886;
+  border-radius: 0.75rem;
+}
+
+#stave svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+button {
+  padding: 0.75rem;
+  font: inherit;
+  font-size: 1.25rem;
+  border: 1px solid #8888;
+  border-radius: 0.5rem;
+  background: #8882;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+button.correct,
+button.wrong {
+  color: white;
+  opacity: 1;
+}
+
+button.correct {
+  background: #18794e;
+}
+
+button.wrong {
+  background: #c62a2f;
+}
+
+#feedback {
+  min-height: 1.5em;
+  text-align: center;
+}
+
+#next {
+  display: block;
+  width: 100%;
+}
+
+#next[hidden] {
+  display: none;
+}
