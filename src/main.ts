@@ -47,20 +47,19 @@ instrumentEl.textContent = instrument.name;
 document.title += `: ${instrument.name}`;
 
 interface AnswerMode {
-  /** Shows the controls for answering a new card. */
+  /** Shows the answer controls. */
   ask: () => void;
-  /** Runs when practice starts in this mode, or switches to it. */
+  /** Runs when practice starts in or switches to this mode. */
   begin?: () => void;
-  /** Leads the message for a missed note. */
+  /** Message for a missed note. */
   missed: string;
-  /** Whether the note can play after an answer. */
   autoplay: boolean;
 }
 
 const MODES: Record<Mode, AnswerMode> = {
   choice: { ask: showChoices, missed: 'Not quite.', autoplay: true },
   text: { ask: showTyped, missed: 'Not quite.', autoplay: true },
-  // No autoplay, because you've just played it yourself.
+  // No autoplay, because the player has just played the note.
   mic: { ask: showPlayIt, begin: startListener, missed: 'Answer:', autoplay: false },
 };
 

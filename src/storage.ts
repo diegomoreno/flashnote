@@ -3,7 +3,7 @@ import { NO_PROGRESS, type Progress } from './progress';
 // Prefixed because every GitHub Pages site of one user shares the same storage.
 const PROGRESS_KEY = 'flashnote.progress';
 // Raise this when the shape of Progress changes, and convert older data in loadProgress().
-// Data saved before this was added has no version, and is the same as version 1.
+// Data without a version is version 1.
 const PROGRESS_VERSION = 1;
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
@@ -13,7 +13,7 @@ const SHOW_ANSWER_KEY = 'flashnote.showAnswer';
 
 const store = openStore();
 
-/** Falls back to memory when the browser blocks storage, so practice still works until the page closes. */
+/** Falls back to memory when the browser blocks storage. */
 function openStore(): Pick<Storage, 'getItem' | 'setItem'> {
   try {
     return localStorage;

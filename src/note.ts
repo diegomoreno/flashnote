@@ -32,7 +32,6 @@ export function parseName(text: string): string | undefined {
   return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
 }
 
-/** The twelve names from C to B. */
 export const SHARP_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS['#'].includes(l) ? [l, `${l}#`] : [l]));
 const FLAT_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS.b.includes(l) ? [`${l}b`, l] : [l]));
 

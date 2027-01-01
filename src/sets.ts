@@ -7,7 +7,7 @@ export interface NoteSet {
   key?: string;
 }
 
-/** The instrument's practice sets, by heading, then name. */
+/** By heading, then name. */
 export function setGroups(instrument: Instrument): Record<string, Record<string, NoteSet>> {
   const { notes, strings } = instrument;
   const naturals = withAccidental('');
@@ -43,7 +43,6 @@ export function setGroups(instrument: Instrument): Record<string, Record<string,
   };
 }
 
-/** The same sets, by name alone. */
 export function noteSets(instrument: Instrument): Record<string, NoteSet> {
   return Object.assign({}, ...Object.values(setGroups(instrument)));
 }
