@@ -170,7 +170,7 @@ function finish(isCorrect: boolean): void {
   nextEl.hidden = false;
 }
 
-// Enter presses Next or Show answer. A letter key picks the choice with that letter.
+// Enter presses Next or Show answer. T shows or hides the tab. A letter key picks the choice with that letter.
 document.addEventListener('keydown', (e) => {
   if (e.target === setEl) return; // letters search the menu there
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -181,6 +181,11 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const key = e.key.toUpperCase();
+  if (key === 'T') {
+    e.preventDefault(); // T is never part of a note name, so keep it out of the text box
+    tabEl.click();
+    return;
+  }
   for (const button of choicesEl.querySelectorAll('button')) {
     // Choices never share a letter, so "F" is enough to pick "F#".
     if (button.textContent![0] === key) return button.click();

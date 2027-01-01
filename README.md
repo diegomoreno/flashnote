@@ -6,7 +6,7 @@ Choose Play It to answer on your mandolin. The right note moves to the next card
 
 Use the Practice menu to focus on a few notes: the open strings or one string at a time.
 
-Turn on Show tab to see each note's string and fret under the staff. In Play It, that gives the answer away.
+Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
 Notes you miss come up more often until you get them right three times. The table under the card tracks each note. Both are remembered in your browser until you press Reset.
 
