@@ -326,8 +326,4 @@ trackerEl.open = isWide.matches;
 isWide.addEventListener('change', () => (trackerEl.open = isWide.matches));
 showTracker();
 
-// VexFlow measures text as it draws, so load its fonts first. If one fails, its fallback is used.
-await Promise.allSettled(
-  ['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)),
-);
 showCard();

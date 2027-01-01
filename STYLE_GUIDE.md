@@ -54,7 +54,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Other buttons | 16px | 600 |
 | Switch labels | 16px | 500 |
 | Segments and settings subheadings | 15px | 600 |
-| Notes under the table | 15px | 400 |
+| Notes under the table and in the settings | 15px | 400 |
 | Key hints | 13px | 500 |
 
 Write sizes in `rem`, so they follow the browser's text size. Numbers in tables use `tabular-nums`, so they line up.
@@ -105,7 +105,7 @@ Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 t
 
 ## Staff and tab
 
-[`src/stave.ts`](src/stave.ts) draws these with VexFlow, using the same color variables.
+[`src/stave.ts`](src/stave.ts) draws these as an SVG, using the same color variables. The clef, note and accidentals are outlines from the [Bravura](https://github.com/steinbergmedia/bravura) font, kept in [`src/glyphs.ts`](src/glyphs.ts).
 
 - The staff is `--ink`. Tab lines are `--line`, so the staff stands out.
 - The note is always in the same place, with or without a sharp or flat.

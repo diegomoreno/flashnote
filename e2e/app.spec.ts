@@ -296,6 +296,14 @@ test('changes the practice set and remembers it', async ({ page }) => {
   await expect(page.locator('#sets [aria-pressed=true]')).toHaveText('Key of G');
 });
 
+test('credits the music font in the settings', async ({ page }) => {
+  await open(page);
+  await page.locator('#menu').click();
+  const href = await page.getByRole('link', { name: 'Bravura font' }).getAttribute('href');
+  const license = await page.request.get(new URL(href!, page.url()).href);
+  expect(await license.text()).toContain('SIL OPEN FONT LICENSE');
+});
+
 test('changes the theme and remembers it', async ({ page }) => {
   await open(page);
   await page.locator('#menu').click();
