@@ -5,7 +5,11 @@ import { createServer } from 'vite';
 
 const FRAMES_PER_SECOND = 60; // as often as the app reads the microphone
 
-const server = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({
+  server: { middlewareMode: true, ws: false },
+  appType: 'custom',
+  logLevel: 'error',
+});
 const { createPluckDetector, FRAME_SIZE } = await server.ssrLoadModule('/src/mic.ts');
 const { mandolin } = await server.ssrLoadModule('/src/instruments/mandolin.ts');
 const { midiName } = await server.ssrLoadModule('/src/note.ts');

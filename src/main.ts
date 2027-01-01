@@ -81,7 +81,8 @@ function showCard(): void {
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
-  hintEl.textContent = running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(instrument, note)}` : '';
+  hintEl.textContent =
+    running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(instrument, note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   nextEl.blur(); // so Enter can't press it once it says Show answer
@@ -306,5 +307,7 @@ isWide.addEventListener('change', () => (trackerEl.open = isWide.matches));
 showTracker();
 
 // VexFlow measures text as it draws, so load its fonts first. If one fails, its fallback is used.
-await Promise.allSettled(['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)));
+await Promise.allSettled(
+  ['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)),
+);
 showCard();

@@ -2,8 +2,7 @@ import type { Instrument } from './instrument';
 import { listen } from './mic';
 
 export type ListenerState =
-  | { status: 'off' | 'waiting' | 'listening' | 'playing' }
-  | { status: 'failed'; problem: string };
+  { status: 'off' | 'waiting' | 'listening' | 'playing' } | { status: 'failed'; problem: string };
 
 export interface Listener {
   readonly state: ListenerState;
@@ -15,11 +14,7 @@ export interface Listener {
 }
 
 /** Listens for plucked notes. Reports each change of state except being stopped. */
-export function createListener(
-  instrument: Instrument,
-  onMidi: (midi: number) => void,
-  onChange: () => void,
-): Listener {
+export function createListener(instrument: Instrument, onMidi: (midi: number) => void, onChange: () => void): Listener {
   let state: ListenerState = { status: 'off' };
   let mic = new AbortController();
   let timer = 0;
@@ -61,7 +56,10 @@ export function createListener(
           },
           () => {
             stop();
-            change({ status: 'failed', problem: 'Microphone disconnected. Connect it again, then press Stop and Start.' });
+            change({
+              status: 'failed',
+              problem: 'Microphone disconnected. Connect it again, then press Stop and Start.',
+            });
           },
         );
         if (signal.aborted) return false;
