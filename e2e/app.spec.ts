@@ -119,3 +119,16 @@ test('keeps the results of two open tabs', async ({ page, context }) => {
   }
   expect(await seen(other)).toBe(2);
 });
+
+test('stops when the settings open', async ({ page }) => {
+  await open(page);
+  await next(page).click();
+  await page.locator('#menu').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#settings')).toBeHidden();
+  await expect(next(page)).toHaveText('Start');
+  await expect(page.locator('#choices button')).toHaveCount(0);
+  await expect(page.locator('#menu')).not.toBeFocused(); // cleared just after the settings close
+  await page.keyboard.press('Enter'); // starts again, without opening the settings
+  await expect(page.locator('#choices button')).toHaveCount(4);
+});

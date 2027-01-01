@@ -2,7 +2,7 @@
 
 Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by multiple choice or typing, and the app shows where to play it.
 
-Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Leaving the page stops it too.
+Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Opening the settings or leaving the page stops it too.
 
 Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 

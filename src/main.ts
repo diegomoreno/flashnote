@@ -305,17 +305,20 @@ modesEl.addEventListener('change', (e) => {
 
 drawSets();
 showSet();
-menuEl.addEventListener('click', () => settingsEl.showModal());
+menuEl.addEventListener('click', () => {
+  if (running) stop(); // the card is out of reach behind the settings
+  settingsEl.showModal();
+});
 settingsEl.addEventListener('click', (e) => {
   if (e.target === settingsEl) settingsEl.close(); // clicked outside the menu
 });
 settingsEl.addEventListener('close', () => {
+  menuEl.blur(); // so Enter presses Start
   const chosen = settingsEl.returnValue;
   if (!chosen || chosen === set) return;
   set = chosen;
   saveSet(set);
   showSet();
-  menuEl.blur(); // so Enter presses Next again
   showCard();
 });
 
