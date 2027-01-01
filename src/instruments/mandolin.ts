@@ -1,4 +1,4 @@
-import { createInstrument } from './instrument';
+import { createInstrument } from '../instrument';
 
 /** Covers G3, the open G string, to B5, the 7th fret on the E string. */
 export const mandolin = createInstrument(

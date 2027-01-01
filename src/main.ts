@@ -1,6 +1,6 @@
 import { position } from './instrument';
+import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { mandolin } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';

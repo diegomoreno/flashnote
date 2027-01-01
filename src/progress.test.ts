@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { mandolin } from './mandolin';
+import { mandolin } from './instruments/mandolin';
 import { NO_PROGRESS, recordAnswer, updateWeights, type Answer } from './progress';
 
 const [g, a] = mandolin.setGroups['All strings']['Natural notes'].notes;

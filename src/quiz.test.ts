@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { noteSets } from './instrument';
-import { mandolin } from './mandolin';
+import { mandolin } from './instruments/mandolin';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { mandolin } from './mandolin';
+import { mandolin } from './instruments/mandolin';
 import { createPluckDetector, detectMidi, FRAME_SIZE } from './mic';
 import { midiToHz } from './note';
 

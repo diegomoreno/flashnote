@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { mandolin } from './mandolin';
 import { listen } from './mic';
 
 vi.mock('./mic', () => ({ listen: vi.fn() }));

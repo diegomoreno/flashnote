@@ -32,7 +32,7 @@ Before you change how the app looks, read the [style guide](STYLE_GUIDE.md).
 
 ### Add an instrument
 
-Mandolin is the only instrument so far. Each one is described by its strings and the last fret in first position, as in `src/mandolin.ts`. `src/main.ts` chooses which one the app uses.
+Mandolin is the only instrument so far. Each one is described by its strings and the last fret in first position, as in `src/instruments/mandolin.ts`. `src/main.ts` chooses which one the app uses.
 
 Some parts still assume a mandolin. Before you add another instrument, check:
 
