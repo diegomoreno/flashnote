@@ -89,7 +89,7 @@ Reuse these before you make a new one.
 | Choice grid | `#sets` | Choosing one of many, in the settings |
 | Result | `.correct`, `.wrong` | Marks a message, choice or text box |
 | Microphone panel | `#feedback.mic`, with `.heard` or `.failed` | What the microphone is doing in Play It |
-| Key hint | `kbd` | The shortcut for a control. Hidden on touch screens |
+| Key hint | `kbd` | The shortcut for a control. Hidden on touch screens and on screens up to 352px wide |
 
 Build them on native elements, such as radio buttons, checkboxes, `<dialog>` and `<details>`. They bring keyboard and screen reader support with them.
 

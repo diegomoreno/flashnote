@@ -208,6 +208,18 @@ for (const progress of ['{}', 'not JSON']) {
   });
 }
 
+// The narrowest phones, and just above the width where the buttons lose their icon and key hints.
+for (const width of [320, 353]) {
+  test(`fits the buttons on a ${width}px screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await open(page);
+    await expect(page.locator('#set')).toHaveText('Natural notes'); // the longest name
+    const right = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
+    expect(await right('#menu')).toBeLessThanOrEqual(width - 16); // the page's padding
+    expect(await right('#hear')).toBeLessThanOrEqual(await right('#options'));
+  });
+}
+
 test('changes the practice set and remembers it', async ({ page }) => {
   await open(page);
   await page.locator('#menu').click();
