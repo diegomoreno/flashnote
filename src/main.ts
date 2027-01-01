@@ -29,6 +29,7 @@ function showCard(): void {
 }
 
 function showChoices(): void {
+  feedbackEl.textContent = 'Click a note or press its letter.';
   choicesEl.replaceChildren(
     ...choices(note).map((name) => {
       const button = document.createElement('button');
@@ -72,10 +73,14 @@ function answer(name: string): void {
   nextEl.focus();
 }
 
-// Number keys 1-4 pick an answer. Enter activates the focused Next button.
+// A letter key picks the choice with that letter. Enter activates the focused Next button.
 document.addEventListener('keydown', (e) => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  choicesEl.querySelectorAll('button')[Number(e.key) - 1]?.click();
+  const key = e.key.toUpperCase();
+  for (const button of choicesEl.querySelectorAll('button')) {
+    // Choices never share a letter, so "F" is enough to pick "F#".
+    if (button.textContent![0] === key) return button.click();
+  }
 });
 
 typedEl.addEventListener('submit', (e) => {

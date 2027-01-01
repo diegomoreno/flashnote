@@ -2,7 +2,7 @@
 
 Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by choosing or typing, and the app shows where to play it.
 
-Covers the natural notes in first position, G3 to B5. When choosing, press 1-4 to answer. When typing, press Enter to check. Enter also moves to the next card.
+Covers the natural notes in first position, G3 to B5. When choosing, click a note or press its letter. When typing, press Enter to check. Enter also moves to the next card.
 
 ## Develop
 
