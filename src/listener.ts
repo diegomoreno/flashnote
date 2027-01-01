@@ -1,3 +1,4 @@
+import type { Instrument } from './instrument';
 import { listen } from './mic';
 
 export type ListenerState =
@@ -14,7 +15,11 @@ export interface Listener {
 }
 
 /** Listens for plucked notes. Reports each change of state except being stopped. */
-export function createListener(onMidi: (midi: number) => void, onChange: () => void): Listener {
+export function createListener(
+  instrument: Instrument,
+  onMidi: (midi: number) => void,
+  onChange: () => void,
+): Listener {
   let state: ListenerState = { status: 'off' };
   let mic = new AbortController();
   let timer = 0;
@@ -49,6 +54,7 @@ export function createListener(onMidi: (midi: number) => void, onChange: () => v
       change({ status: 'waiting' });
       try {
         await listen(
+          instrument,
           signal,
           (midi) => {
             if (state.status === 'listening') onMidi(midi);

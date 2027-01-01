@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { mandolin } from './mandolin';
 import { createPluckDetector, detectMidi, FRAME_SIZE } from './mic';
 import { midiToHz } from './note';
 
@@ -18,22 +19,22 @@ function course(midi: number, volume = 0.1): Float32Array {
 }
 
 test('hears every note from G3 to B5 in the right octave', () => {
-  for (let midi = 55; midi <= 83; midi++) expect(detectMidi(course(midi), SAMPLE_RATE)).toBe(midi);
+  for (let midi = 55; midi <= 83; midi++) expect(detectMidi(mandolin, course(midi), SAMPLE_RATE)).toBe(midi);
 });
 
 test('ignores quiet sound and noise', () => {
-  expect(detectMidi(course(69, 0.001), SAMPLE_RATE)).toBeUndefined();
+  expect(detectMidi(mandolin, course(69, 0.001), SAMPLE_RATE)).toBeUndefined();
   const noise = Float32Array.from({ length: FRAME_SIZE }, () => Math.random() - 0.5);
-  expect(detectMidi(noise, SAMPLE_RATE)).toBeUndefined();
+  expect(detectMidi(mandolin, noise, SAMPLE_RATE)).toBeUndefined();
 });
 
 test('ignores sounds below the mandolin', () => {
-  expect(detectMidi(course(43), SAMPLE_RATE)).toBeUndefined();
+  expect(detectMidi(mandolin, course(43), SAMPLE_RATE)).toBeUndefined();
 });
 
 /** The notes detected, at 60 frames a second, while each [note, volume] sounds for half a second. */
 function play(...sounds: [midi: number, volume: number][]): number[] {
-  const detectPluck = createPluckDetector();
+  const detectPluck = createPluckDetector(mandolin);
   const heard: number[] = [];
   sounds.forEach(([midi, volume], i) => {
     const frame = course(midi, volume);

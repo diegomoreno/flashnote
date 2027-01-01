@@ -9,7 +9,7 @@ import {
   Voice,
   VoiceMode,
 } from 'vexflow/bravura';
-import { place } from './mandolin';
+import { place, type Instrument } from './instrument';
 import type { Note } from './note';
 
 // In VexFlow's units, where staff lines are 10 apart.
@@ -17,7 +17,7 @@ const WIDTH = 212.5;
 const MARGIN = 3.75;
 const LINE_SPACING = 10;
 const STAVE_HEIGHT = 112; // just fits Bb5 and G#3
-const TAB_HEIGHT = 41.25;
+const TAB_MARGIN = 11.25; // above and below the tab lines, in total
 const NOTE_X = 133.75; // the note's center
 // Colors from style.css, so the drawing follows the theme.
 const INK = 'var(--ink)';
@@ -28,10 +28,16 @@ const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 
 /**
  * Draws a note on the treble clef, or an empty staff without one. With a major key, its signature
- * stands in for the note's accidental. With tab, mandolin tab is drawn below.
+ * stands in for the note's accidental. With tab, the instrument's tab is drawn below.
  */
-export function drawNote(el: HTMLDivElement, note: Note | undefined, { key, tab }: { key?: string; tab: boolean }): void {
-  const height = STAVE_HEIGHT + (tab ? TAB_HEIGHT : 0);
+export function drawNote(
+  el: HTMLDivElement,
+  instrument: Instrument,
+  note: Note | undefined,
+  { key, tab }: { key?: string; tab: boolean },
+): void {
+  const numLines = instrument.strings.length;
+  const height = STAVE_HEIGHT + (tab ? TAB_MARGIN + (numLines - 1) * LINE_SPACING : 0);
   el.replaceChildren();
   const renderer = new Renderer(el, Renderer.Backends.SVG);
   renderer.resize(WIDTH, height);
@@ -61,11 +67,12 @@ export function drawNote(el: HTMLDivElement, note: Note | undefined, { key, tab 
   }
 
   if (tab) {
-    const tabStave = new TabStave(MARGIN, STAVE_HEIGHT + 5.6, WIDTH - 2 * MARGIN, { ...options, numLines: 4 });
+    const tabStave = new TabStave(MARGIN, STAVE_HEIGHT + 5.6, WIDTH - 2 * MARGIN, { ...options, numLines });
     drawStave(tabStave, TAB_LINES);
-    [...'TAB'].forEach((letter, i) => drawText(letter, 16.25, tabStave.getYForLine(i) + 8.75, 10.6));
+    const middle = tabStave.getYForLine((numLines - 1) / 2);
+    [...'TAB'].forEach((letter, i) => drawText(letter, 16.25, middle + (i - 1) * LINE_SPACING + 3.75, 10.6));
     if (note) {
-      const { line, fret } = place(note);
+      const { line, fret } = place(instrument, note);
       const y = tabStave.getYForLine(line - 1);
       context.clearRect(NOTE_X - 6, y - 6, 12, 12); // hides the line behind the number
       drawText(String(fret), NOTE_X, y + 4, 11.9);

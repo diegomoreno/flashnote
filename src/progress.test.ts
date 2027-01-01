@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { NATURALS } from './mandolin';
+import { mandolin } from './mandolin';
 import { NO_PROGRESS, recordAnswer, updateWeights, type Answer } from './progress';
 
-const [g, a] = NATURALS;
+const [g, a] = mandolin.setGroups['All strings']['Natural notes'].notes;
 
 test('three right answers bring a missed note back to normal', () => {
-  const note = NATURALS[0];
+  const note = g;
   let weights = updateWeights({ A4: 2 }, note, 'missed');
   expect(weights).toEqual({ A4: 2, G3: 4 });
   for (let i = 0; i < 3; i++) weights = updateWeights(weights, note, 'right');
@@ -14,7 +14,7 @@ test('three right answers bring a missed note back to normal', () => {
 });
 
 test('a slow answer keeps a note coming up twice as often', () => {
-  const note = NATURALS[0];
+  const note = g;
   expect(updateWeights({}, note, 'slow')).toEqual({ G3: 2 });
   expect(updateWeights({ G3: 4 }, note, 'slow')).toEqual({ G3: 3 });
   expect(updateWeights({ G3: 2 }, note, 'slow')).toEqual({ G3: 2 });
