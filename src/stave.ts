@@ -21,15 +21,16 @@ const LINE_WIDTH = 0.8;
 const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 const GLYPH_SCALE = LINE_SPACING / 250;
 
-// Major keys by their number of sharps, and the notes those sharps sit on.
-const SHARP_KEYS = 'GDAEB';
-const KEY_SHARPS: Pick<Note, 'letter' | 'octave'>[] = [
+// How many sharps each major key has, and the notes they sit on, in the order they're written.
+const KEY_SHARPS = { G: 1, D: 2, A: 3 };
+const SHARP_NOTES: Pick<Note, 'letter' | 'octave'>[] = [
   { letter: 'F', octave: 5 },
   { letter: 'C', octave: 5 },
   { letter: 'G', octave: 5 },
-  { letter: 'D', octave: 5 },
-  { letter: 'A', octave: 4 },
 ];
+
+/** A major key whose signature can be drawn. */
+export type Key = keyof typeof KEY_SHARPS;
 
 /** Accidentals don't move the note. */
 export function staffY({ letter, octave }: Pick<Note, 'letter' | 'octave'>): number {
@@ -50,7 +51,7 @@ export function drawNote(
   el: HTMLDivElement,
   instrument: Instrument,
   note: Note | undefined,
-  options: { key?: string; tab: boolean },
+  options: { key?: Key; tab: boolean },
 ): void {
   el.innerHTML = staveSvg(instrument, note, options);
 }
@@ -58,7 +59,7 @@ export function drawNote(
 export function staveSvg(
   instrument: Instrument,
   note: Note | undefined,
-  { key, tab }: { key?: string; tab: boolean },
+  { key, tab }: { key?: Key; tab: boolean },
 ): string {
   const numLines = instrument.strings.length;
   const height = STAVE_HEIGHT + (tab ? TAB_MARGIN + (numLines - 1) * LINE_SPACING : 0);
@@ -68,8 +69,8 @@ export function staveSvg(
     glyph(G_CLEF, CLEF_X, staffY({ letter: 'G', octave: 4 })),
   ];
 
-  const sharps = key ? SHARP_KEYS.indexOf(key) + 1 : 0;
-  KEY_SHARPS.slice(0, sharps).forEach((sharp, i) => {
+  const sharps = key ? KEY_SHARPS[key] : 0;
+  SHARP_NOTES.slice(0, sharps).forEach((sharp, i) => {
     parts.push(glyph(SHARP, KEY_X + i * (width(SHARP) + 1), staffY(sharp)));
   });
 

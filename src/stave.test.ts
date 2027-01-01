@@ -43,7 +43,11 @@ test('draws a note with its accidental', () => {
 });
 
 test('draws the sharps of a key in place of the accidental', () => {
-  for (const [key, sharps] of Object.entries({ G: 1, D: 2, A: 3 })) {
+  for (const [key, sharps] of [
+    ['G', 1],
+    ['D', 2],
+    ['A', 3],
+  ] as const) {
     expect(count(staveSvg(mandolin, note('F', '#', 4), { key, tab: false }), SHARP)).toBe(sharps);
   }
 });

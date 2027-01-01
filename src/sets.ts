@@ -1,10 +1,11 @@
 import { place, type Instrument } from './instrument';
 import type { Note } from './note';
+import type { Key } from './stave';
 
 export interface NoteSet {
   notes: Note[];
   /** Major key signature to draw in place of accidentals. */
-  key?: string;
+  key?: Key;
 }
 
 /** By heading, then name. */
@@ -20,7 +21,7 @@ export function setGroups(instrument: Instrument): Record<string, Record<string,
     return { notes: naturals.filter((note) => place(instrument, note).string === stringName) };
   }
 
-  function inKey(key: string, sharpLetters: string): NoteSet {
+  function inKey(key: Key, sharpLetters: string): NoteSet {
     return { key, notes: notes.filter((note) => note.accidental === (sharpLetters.includes(note.letter) ? '#' : '')) };
   }
 
