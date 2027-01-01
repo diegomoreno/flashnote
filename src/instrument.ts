@@ -20,6 +20,7 @@ export interface NoteSet {
 }
 
 export interface Instrument {
+  name: string;
   /** Highest first, like the lines of its tab. */
   strings: InstrumentString[];
   /** MIDI numbers of the lowest and highest notes. */
@@ -31,8 +32,16 @@ export interface Instrument {
   setGroups: Record<string, Record<string, NoteSet>>;
 }
 
-/** A fretted instrument, from its strings, highest first, and the last fret in first position. */
-export function createInstrument(strings: InstrumentString[], lastFret: number): Instrument {
+interface InstrumentOptions {
+  name: string;
+  /** Highest first. */
+  strings: InstrumentString[];
+  /** The last fret in first position. */
+  lastFret: number;
+}
+
+/** A fretted instrument. */
+export function createInstrument({ name, strings, lastFret }: InstrumentOptions): Instrument {
   const lowest = strings.at(-1)!.midi;
   const highest = strings[0].midi + lastFret;
 
@@ -48,8 +57,8 @@ export function createInstrument(strings: InstrumentString[], lastFret: number):
       .filter((note) => toMidi(note) >= lowest && toMidi(note) <= highest);
   }
 
-  function onString(name: string): NoteSet {
-    return { notes: naturals.filter((note) => place({ strings }, note).string === name) };
+  function onString(stringName: string): NoteSet {
+    return { notes: naturals.filter((note) => place({ strings }, note).string === stringName) };
   }
 
   function inKey(key: string, sharpLetters: string): NoteSet {
@@ -57,6 +66,7 @@ export function createInstrument(strings: InstrumentString[], lastFret: number):
   }
 
   return {
+    name,
     strings,
     lowest,
     highest,
@@ -69,7 +79,7 @@ export function createInstrument(strings: InstrumentString[], lastFret: number):
         Flats: { notes: flats },
       },
       Strings: {
-        ...Object.fromEntries(strings.map(({ name }) => [`${name} string`, onString(name)]).reverse()),
+        ...Object.fromEntries(strings.map((string) => [`${string.name} string`, onString(string.name)]).reverse()),
         'Open strings': { notes: naturals.filter((note) => place({ strings }, note).fret === 0) },
       },
       Keys: {

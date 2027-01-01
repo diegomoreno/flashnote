@@ -19,7 +19,7 @@ Use the variable, never the hex value. Each one holds its light and dark value t
 | `--surface` | `white` | `#1f2022` | Card, buttons, settings, open table |
 | `--muted` | `#cdd9d1` | `#2e3033` | Segmented controls, microphone panel, closed table |
 | `--ink` | `#14211b` | `#f1f0ec` | Text, the staff, the selected segment, the Start and Next buttons |
-| `--ink-soft` | `#43544b` | `#bfc0bd` | Subheadings, table headers, notes, key hints |
+| `--ink-soft` | `#43544b` | `#bfc0bd` | The instrument name, subheadings, table headers, notes, key hints |
 | `--ink-faint` | `#55665d` | `#a0a29f` | Placeholders and disabled text |
 | `--line` | `#7e9187` | `#7f8280` | Borders of controls, the table header line, tab lines |
 | `--line-soft` | `#dce5df` | `#313336` | Dividers |
@@ -45,6 +45,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Answer choices | 28px | 700 |
 | Typed note name | 26px | 700 |
 | App name | 24px | 700 |
+| Instrument name, under the app name | 15px | 400 |
 | Settings headings | 22px | 700 |
 | Your notes heading | 20px. On phones, 19px open and 16px closed | 700 |
 | Messages | 18px | 600, or 700 once there's a result |

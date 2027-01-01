@@ -66,6 +66,13 @@ h1 {
   letter-spacing: -0.02em;
 }
 
+#instrument {
+  min-height: 1.15em; /* keeps its place until the script fills it in */
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  line-height: 1.15;
+}
+
 button,
 #name {
   font: inherit;

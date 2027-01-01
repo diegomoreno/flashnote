@@ -18,6 +18,7 @@ import {
 } from './storage';
 import { drawTracker } from './tracker';
 
+const instrumentEl = document.querySelector<HTMLParagraphElement>('#instrument')!;
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
@@ -42,6 +43,8 @@ const hasKeyboard = matchMedia('(any-pointer: fine)'); // as in style.css
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
 const instrument = mandolin;
+instrumentEl.textContent = instrument.name;
+document.title += `: ${instrument.name}`;
 
 let mode: Mode = 'choice';
 let running = false;
