@@ -527,7 +527,7 @@ kbd,
   }
 
   #next:not(.primary)::after {
-    content: 'S' / '';
+    content: attr(aria-keyshortcuts) / '';
     margin-left: 0.5rem;
   }
 
