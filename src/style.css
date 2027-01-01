@@ -55,10 +55,6 @@ h1 {
   justify-content: space-between;
 }
 
-#sound[hidden] {
-  display: none;
-}
-
 #options label {
   white-space: nowrap;
 }
@@ -202,6 +198,10 @@ kbd {
 .has-misses {
   color: light-dark(#c62a2f, #ff9592);
   font-weight: bold;
+}
+
+#hear {
+  margin-left: auto;
 }
 
 #hear,

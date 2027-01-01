@@ -3,8 +3,11 @@ const VOLUME = 0.2;
 
 let context: AudioContext | undefined;
 
-/** Plays a note like a plucked mandolin course: two slightly detuned strings that lose brightness as they fade. */
-export function playNote(midi: number): void {
+/**
+ * Plays a note like a plucked mandolin course: two slightly detuned strings that lose brightness as
+ * they fade. Returns how long until it's silent, in ms.
+ */
+export function playNote(midi: number): number {
   // Created on first use, because browsers block sound until the page is clicked or a key is pressed.
   context ??= new AudioContext();
   const now = context.currentTime;
@@ -24,4 +27,6 @@ export function playNote(midi: number): void {
     string.start(now);
     string.stop(end);
   }
+  // Wireless speakers add a delay. Some browsers don't report it.
+  return (SECONDS + (context.outputLatency ?? 0)) * 1000;
 }

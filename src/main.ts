@@ -26,7 +26,7 @@ const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
 const setEl = document.querySelector<HTMLSelectElement>('#set')!;
 const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
-const soundEl = document.querySelector<HTMLDivElement>('#sound')!;
+const autoplayOptionEl = document.querySelector<HTMLLabelElement>('#autoplay-option')!;
 const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
 const hearEl = document.querySelector<HTMLButtonElement>('#hear')!;
 const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
@@ -51,6 +51,7 @@ let results = loadResults();
 let pace = loadPace();
 let wrongTries = 0;
 let shownAt = 0;
+let deafUntil = 0; // ignores the microphone while the app itself is playing a note
 
 function showCard(): void {
   clearTimeout(timer);
@@ -143,7 +144,7 @@ function showPlaying(): void {
 
 /** Wrong notes don't count against the player: only asking for the answer does. */
 function hear(midi: number): void {
-  if (answered) return;
+  if (answered || performance.now() < deafUntil) return;
   if (midi === toMidi(note)) {
     finish(true);
     timer = setTimeout(showCard, NEXT_CARD_MS);
@@ -151,6 +152,16 @@ function hear(midi: number): void {
     wrongTries++; // added to the tracker once answered, so it doesn't give the note away
     showFeedback(`Heard ${midiName(midi, note.accidental === 'b')}. Try again.`, 'wrong');
   }
+}
+
+function playSound(): void {
+  const ms = playNote(toMidi(note));
+  if (!listening) return;
+  deafUntil = performance.now() + ms;
+  if (answered) return;
+  showFeedback('Playing the note…');
+  clearTimeout(timer);
+  timer = setTimeout(showPlaying, ms);
 }
 
 function micProblem(error: unknown): string {
@@ -171,12 +182,13 @@ function answer(name: string): void {
   nameEl.className = isCorrect ? 'correct' : 'wrong';
   setTypedDisabled(true);
   finish(isCorrect);
-  if (autoplayEl.checked) playNote(toMidi(note));
+  if (autoplayEl.checked) playSound();
   nextEl.focus();
 }
 
 /** Records the result and shows the answer. */
 function finish(isCorrect: boolean): void {
+  clearTimeout(timer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
   const slow = isSlow(seconds, pace[mode]);
@@ -210,7 +222,7 @@ document.addEventListener('keydown', (e) => {
   if (key === 'T' || key === 'H') {
     e.preventDefault(); // never part of a note name, so keep them out of the text box
     if (key === 'T') tabEl.click();
-    else if (!soundEl.hidden) hearEl.click();
+    else hearEl.click();
     return;
   }
   for (const button of choicesEl.querySelectorAll('button')) {
@@ -230,7 +242,7 @@ modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value;
   mic.abort();
   listening = false;
-  soundEl.hidden = mode === 'mic'; // the microphone would hear it
+  autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
   showCard();
   if (mode === 'mic') startMic();
 });
@@ -251,7 +263,7 @@ tabEl.addEventListener('change', () => {
 autoplayEl.checked = loadAutoplay();
 autoplayEl.addEventListener('change', () => saveAutoplay(autoplayEl.checked));
 
-hearEl.addEventListener('click', () => playNote(toMidi(note)));
+hearEl.addEventListener('click', playSound);
 // Keep the focus where it was, so Enter still presses Next afterward.
 hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 

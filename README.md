@@ -8,7 +8,7 @@ Use the Practice menu to focus on a few notes: the open strings, one string at a
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
-In Multiple Choice and Type It, the note plays after you answer. Press H to hear it at any time. Play It stays silent so the microphone doesn't hear the app.
+In Multiple Choice and Type It, the note plays after you answer. Press H to hear it at any time, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
