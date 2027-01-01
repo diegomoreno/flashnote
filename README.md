@@ -41,7 +41,7 @@ delete localStorage['flashnote.showAnswer'] // turn off
 
 ### Tune the note detection
 
-Run `npm run dev`, open `/record.html` and follow the steps to record your mandolin. Then replay the file to see which notes `src/mic.ts` hears in each step:
+Run `npm run dev`, open `/tools/record.html` and follow the steps to record your mandolin. Then replay the file to see which notes `src/mic.ts` hears in each step:
 
 ```sh
 npm run replay -- ~/Downloads/flashnote-recording.json
