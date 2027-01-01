@@ -40,7 +40,7 @@ Some parts still assume a mandolin. Before you add another instrument, check:
 - **Progress** (`src/storage.ts`): results are saved by note name, so instruments would share them.
 - **Staff** (`src/stave.ts`): it's always a treble clef at true pitch, and low notes run into the tab. Guitar is written an octave higher than it sounds.
 - **Tab and positions** (`src/instrument.ts`): every instrument is expected to have frets, with its strings in order of pitch. Violin, piano and high-G ukulele don't fit.
-- **Practice sets** (`src/instrument.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
+- **Practice sets** (`src/sets.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
 - **Microphone** (`src/mic.ts`): it's tuned for a mandolin. Lower notes may need a larger `FRAME_SIZE`. The recording and replay tools are for mandolin too.
 - **Sound** (`src/sound.ts`): it imitates a mandolin's paired strings.
 

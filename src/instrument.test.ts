@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { createInstrument, noteSets, place, position } from './instrument';
+import { createInstrument, place, position } from './instrument';
 import { fullName } from './note';
+import { noteSets } from './sets';
 
 // A guitar, to check that nothing depends on the mandolin's strings or range.
 const guitar = createInstrument({

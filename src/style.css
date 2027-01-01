@@ -164,7 +164,8 @@ button:disabled,
   gap: 0.5rem;
 }
 
-#sets section:last-child {
+/* A group of three fits on one row. */
+#sets section:has(button:nth-of-type(3):last-of-type) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 

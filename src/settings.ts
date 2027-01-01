@@ -1,4 +1,5 @@
-import { noteSets, type Instrument, type NoteSet } from './instrument';
+import type { Instrument } from './instrument';
+import { noteSets, setGroups, type NoteSet } from './sets';
 import { loadSet, loadTheme, saveSet, saveTheme } from './storage';
 
 const menuEl = document.querySelector<HTMLButtonElement>('#menu')!;
@@ -53,8 +54,8 @@ export function createSettings(instrument: Instrument, onOpen: () => void, onSet
   };
 }
 
-function drawSets({ setGroups }: Instrument): void {
-  for (const [heading, sets] of Object.entries(setGroups)) {
+function drawSets(instrument: Instrument): void {
+  for (const [heading, sets] of Object.entries(setGroups(instrument))) {
     const section = document.createElement('section');
     const title = document.createElement('h3');
     title.textContent = heading;

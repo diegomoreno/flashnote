@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { noteSets, place, position } from '../instrument';
+import { place, position } from '../instrument';
 import { fullName } from '../note';
+import { noteSets } from '../sets';
 import { mandolin } from './mandolin';
 
 const SETS = noteSets(mandolin);
