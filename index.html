@@ -1,10 +1,67 @@
-<html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flashnote</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
   <body>
-    <div id="stave"></div>
-    <button onclick="startPitchDetect();">Start</button>
-
-    <script src="scripts/vexFlow-4.2.5-min.js"></script>
-    <script src="scripts/pitchDetect.js"></script>
-    <script src="scripts/main.js"></script>
+    <main>
+      <h1>Flashnote</h1>
+      <fieldset id="modes" aria-label="Answer by">
+        <label><input type="radio" name="mode" value="choice" checked /> Multiple Choice</label>
+        <label><input type="radio" name="mode" value="text" /> Type It</label>
+        <label><input type="radio" name="mode" value="mic" /> Play It</label>
+      </fieldset>
+      <div id="options">
+        <label>Practice <select id="set"></select></label>
+        <label><input type="checkbox" id="tab" aria-keyshortcuts="T" /> Show tab <kbd aria-hidden="true">T</kbd></label>
+        <div id="sound">
+          <label id="autoplay-option"><input type="checkbox" id="autoplay" /> Play sound after answering</label>
+          <button id="hear" type="button" aria-keyshortcuts="H">Hear it <kbd aria-hidden="true">H</kbd></button>
+        </div>
+      </div>
+      <div id="stave" role="img" aria-label="A note on the treble clef"></div>
+      <p id="hint"></p>
+      <div id="choices" role="group" aria-label="Which note is this?"></div>
+      <form id="typed" hidden>
+        <input
+          id="name"
+          aria-label="Note name"
+          placeholder="Note name"
+          maxlength="2"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+        <button type="submit">Check</button>
+      </form>
+      <p id="feedback" role="status"></p>
+      <button id="next" type="button" aria-keyshortcuts="Enter">Next</button>
+      <details id="tracker" open hidden>
+        <summary>Your notes</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Note</th>
+              <th scope="col">Seen</th>
+              <th scope="col">Right</th>
+              <th scope="col">Missed</th>
+              <th scope="col">Wrong tries</th>
+              <th scope="col">Time</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p>
+          Wrong tries are other notes you played while looking for this one. Time is typical for your latest right
+          answers.
+        </p>
+        <button id="reset" type="button">Reset</button>
+      </details>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

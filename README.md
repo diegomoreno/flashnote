@@ -1,1 +1,43 @@
-Tool to practice identifying musical notes *on the mandolin*. A random note is drawn using [VexFlow](https://github.com/0xfe/vexflow/tree/master). The student should then play the note and, if correctly detected by [PitchDetect](https://github.com/cwilso/PitchDetect/blob/main/js/pitchdetect.js), a new note will be presented for the student to guess.
+# Flashnote
+
+Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by multiple choice or typing, and the app shows where to play it.
+
+Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
+
+Use the Practice menu to focus on a few notes: the open strings, one string at a time, sharps and flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff.
+
+Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
+
+In Multiple Choice and Type It, the note plays after you answer. Press H to hear it at any time, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
+
+Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
+
+Covers first position, G3 to B5. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Next and Show answer.
+
+## Develop
+
+```sh
+npm install
+npm run dev    # start the app
+npm test       # run unit tests
+npm run build  # type-check and build to dist/
+```
+
+Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.
+
+### Show the answer while testing
+
+To see each answer in Play It mode, run this in the browser console. It applies from the next card and stays on until you turn it off.
+
+```js
+localStorage['flashnote.showAnswer'] = true
+delete localStorage['flashnote.showAnswer'] // turn off
+```
+
+### Tune the note detection
+
+Run `npm run dev`, open `/record.html` and follow the steps to record your mandolin. Then replay the file to see which notes `src/mic.ts` hears in each step:
+
+```sh
+npm run replay -- ~/Downloads/flashnote-recording.json
+```

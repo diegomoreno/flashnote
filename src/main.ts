@@ -1,0 +1,248 @@
+import { createListener } from './listener';
+import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
+import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
+import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
+import { accidentalChoices, choices, nextNote } from './quiz';
+import { playNote } from './sound';
+import { drawNote } from './stave';
+import {
+  loadAutoplay,
+  loadProgress,
+  loadSet,
+  loadShowAnswer,
+  loadShowTab,
+  saveAutoplay,
+  saveProgress,
+  saveSet,
+  saveShowTab,
+} from './storage';
+import { drawTracker } from './tracker';
+
+const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
+const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
+const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
+const setEl = document.querySelector<HTMLSelectElement>('#set')!;
+const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
+const autoplayOptionEl = document.querySelector<HTMLLabelElement>('#autoplay-option')!;
+const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
+const hearEl = document.querySelector<HTMLButtonElement>('#hear')!;
+const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
+const nameEl = document.querySelector<HTMLInputElement>('#name')!;
+const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
+const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
+const trackerEl = document.querySelector<HTMLDetailsElement>('#tracker')!;
+const resetEl = document.querySelector<HTMLButtonElement>('#reset')!;
+const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
+
+// Long enough to read where the note is before the next card.
+const NEXT_CARD_MS = 1500;
+
+let mode: Mode = 'choice';
+let answered = false;
+let nextCardTimer = 0;
+let note: Note;
+let progress = loadProgress();
+let wrongTries = 0;
+let shownAt = 0;
+
+const listener = createListener(hear, showListener);
+
+function showCard(): void {
+  clearTimeout(nextCardTimer);
+  answered = false;
+  wrongTries = 0;
+  shownAt = performance.now();
+  note = nextNote(NOTE_SETS[setEl.value].notes, progress.weights, note);
+  drawCard();
+  hintEl.textContent = mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
+  showFeedback('');
+  nextEl.hidden = true;
+  choicesEl.replaceChildren();
+  typedEl.hidden = mode !== 'text';
+  if (mode === 'text') showTyped();
+  else if (mode === 'choice') showChoices();
+  else showListener();
+}
+
+function drawCard(): void {
+  drawNote(staveEl, note, {
+    key: NOTE_SETS[setEl.value].key,
+    tab: tabEl.checked ? place(note) : undefined,
+  });
+}
+
+function showTracker(): void {
+  trackerEl.hidden = Object.keys(progress.results).length === 0;
+  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, progress.results);
+}
+
+function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
+  feedbackEl.textContent = text;
+  feedbackEl.className = result;
+}
+
+function showChoices(): void {
+  const hasAccidentals = NOTE_SETS[setEl.value].notes.some((n) => n.accidental);
+  showFeedback(`Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`);
+  const names = hasAccidentals ? accidentalChoices(note) : choices(note);
+  choicesEl.replaceChildren(
+    ...names.map((name) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.addEventListener('click', () => answer(name));
+      return button;
+    }),
+  );
+}
+
+function showTyped(): void {
+  nameEl.value = '';
+  nameEl.className = '';
+  setTypedDisabled(false);
+  nameEl.focus();
+}
+
+function setTypedDisabled(disabled: boolean): void {
+  for (const el of typedEl.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')) {
+    el.disabled = disabled;
+  }
+}
+
+async function startListener(): Promise<void> {
+  if (await listener.start()) shownAt = performance.now(); // don't count the wait for permission
+}
+
+/** Shows what the microphone is doing, unless the card's answer is on screen. */
+function showListener(): void {
+  if (answered) return;
+  const { state } = listener;
+  if (state.status === 'failed') showFeedback(state.problem);
+  else if (state.status === 'waiting') showFeedback('Waiting for the microphone…');
+  else if (state.status === 'playing') showFeedback('Playing the note…');
+  else if (state.status === 'listening') showFeedback('Listening. Play the note.');
+  nextEl.textContent = 'Show answer';
+  nextEl.hidden = state.status !== 'listening' && state.status !== 'playing';
+}
+
+/** Wrong notes don't count against the player: only asking for the answer does. */
+function hear(midi: number): void {
+  if (answered) return;
+  if (midi === toMidi(note)) {
+    finish(true);
+    nextCardTimer = setTimeout(showCard, NEXT_CARD_MS);
+  } else {
+    wrongTries++; // added to the tracker once answered, so it doesn't give the note away
+    showFeedback(`Heard ${midiName(midi, note.accidental === 'b')}. Try again.`, 'wrong');
+  }
+}
+
+function playSound(): void {
+  listener.ignoreFor(playNote(toMidi(note)));
+}
+
+function answer(name: string): void {
+  const expected = noteName(note);
+  const isCorrect = name === expected;
+  for (const button of choicesEl.querySelectorAll('button')) {
+    button.disabled = true;
+    if (button.textContent === expected) button.className = 'correct';
+    else if (button.textContent === name) button.className = 'wrong';
+  }
+  nameEl.className = isCorrect ? 'correct' : 'wrong';
+  setTypedDisabled(true);
+  finish(isCorrect);
+  if (autoplayEl.checked) playSound();
+  nextEl.focus();
+}
+
+/** Records the result and shows the answer. */
+function finish(isCorrect: boolean): void {
+  clearTimeout(nextCardTimer);
+  answered = true;
+  const seconds = (performance.now() - shownAt) / 1000;
+  progress = recordAnswer(progress, { note, mode, isCorrect, wrongTries, seconds });
+  saveProgress(progress);
+  showTracker();
+  const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
+  showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
+  nextEl.textContent = 'Next';
+  nextEl.hidden = false;
+}
+
+// Enter presses Next or Show answer. T shows or hides the tab. H plays the note.
+// A letter picks that choice, with Shift for its sharp or flat.
+document.addEventListener('keydown', (e) => {
+  if (e.target === setEl) return; // letters search the menu there
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter') {
+    // Focused controls already respond to Enter themselves.
+    const handled = (e.target as Element).closest('button, summary');
+    if (!handled && !nextEl.hidden) nextEl.click();
+    return;
+  }
+  const key = e.key.toUpperCase();
+  if (key === 'T' || key === 'H') {
+    e.preventDefault(); // never part of a note name, so keep them out of the text box
+    if (key === 'T') tabEl.click();
+    else hearEl.click();
+    return;
+  }
+  for (const button of choicesEl.querySelectorAll('button')) {
+    const [letter, accidental] = button.textContent!;
+    if (letter === key && e.shiftKey === !!accidental) return button.click();
+  }
+});
+
+typedEl.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = parseName(nameEl.value);
+  if (name) answer(name);
+  else showFeedback('Type a letter from A to G, with # or b if needed.');
+});
+
+modesEl.addEventListener('change', (e) => {
+  mode = (e.target as HTMLInputElement).value as Mode;
+  listener.stop();
+  autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
+  showCard();
+  if (mode === 'mic') startListener();
+});
+
+setEl.append(...Object.keys(NOTE_SETS).map((name) => new Option(name, name, false, name === loadSet())));
+setEl.addEventListener('change', () => {
+  saveSet(setEl.value);
+  setEl.blur(); // so letter keys answer the card again
+  showCard();
+});
+
+tabEl.checked = loadShowTab();
+tabEl.addEventListener('change', () => {
+  saveShowTab(tabEl.checked);
+  drawCard();
+});
+
+autoplayEl.checked = loadAutoplay();
+autoplayEl.addEventListener('change', () => saveAutoplay(autoplayEl.checked));
+
+hearEl.addEventListener('click', playSound);
+// Keep the focus where it was, so Enter still presses Next afterward.
+hearEl.addEventListener('mousedown', (e) => e.preventDefault());
+
+resetEl.addEventListener('click', () => {
+  if (!confirm("Clear the results for all notes? This can't be undone.")) return;
+  progress = NO_PROGRESS;
+  saveProgress(progress);
+  showTracker();
+});
+
+nextEl.addEventListener('click', () => {
+  if (answered) showCard();
+  else finish(false);
+});
+
+showTracker();
+
+// VexFlow measures glyphs as it draws, so the music font has to be loaded first.
+await document.fonts.load('30px Bravura');
+showCard();

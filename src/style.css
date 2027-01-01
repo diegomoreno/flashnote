@@ -1,0 +1,211 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+#stave {
+  background: white; /* the notation is drawn in black */
+  border: 1px solid #8886;
+  border-radius: 0.75rem;
+}
+
+#stave svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+#modes {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+#options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+#sound {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#options label {
+  white-space: nowrap;
+}
+
+#set {
+  margin-left: 0.25rem;
+  padding: 0.25rem;
+  font: inherit;
+}
+
+#typed {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+#typed[hidden] {
+  display: none;
+}
+
+#name {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+button,
+#name {
+  padding: 0.75rem;
+  font: inherit;
+  font-size: 1.25rem;
+  border: 1px solid #8888;
+  border-radius: 0.5rem;
+  background: #8882;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+button.correct,
+button.wrong,
+#name.correct,
+#name.wrong,
+#feedback.correct,
+#feedback.wrong {
+  color: white;
+  opacity: 1;
+}
+
+button.correct,
+#name.correct,
+#feedback.correct {
+  background: #18794e;
+}
+
+button.wrong,
+#name.wrong,
+#feedback.wrong {
+  background: #c62a2f;
+}
+
+#hint {
+  text-align: center;
+}
+
+#hint:empty {
+  display: none;
+}
+
+#feedback {
+  min-height: 1.5em;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+#next {
+  display: block;
+  width: 100%;
+}
+
+kbd {
+  display: none;
+  padding: 0 0.3em;
+  border: 1px solid #8888;
+  border-radius: 0.25rem;
+  font-size: 0.8em;
+}
+
+/* Shows the shortcuts, except on touch screens. */
+@media (any-pointer: fine) {
+  kbd {
+    display: inline;
+  }
+
+  #next::after {
+    content: ' ↵' / '';
+    opacity: 0.6;
+  }
+}
+
+#next[hidden] {
+  display: none;
+}
+
+#tracker {
+  margin-top: 1.5rem;
+}
+
+#tracker table {
+  width: 100%;
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+#tracker th,
+#tracker td {
+  padding: 0.375rem 0.25rem;
+  border-bottom: 1px solid #8884;
+  text-align: right;
+}
+
+#tracker th:first-child,
+#tracker td:first-child {
+  text-align: left;
+}
+
+#tracker p {
+  font-size: 0.875rem;
+}
+
+.has-misses {
+  color: light-dark(#c62a2f, #ff9592);
+  font-weight: bold;
+}
+
+#hear {
+  margin-left: auto;
+}
+
+#hear,
+#reset {
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+}

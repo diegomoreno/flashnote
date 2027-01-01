@@ -1,0 +1,38 @@
+import { expect, test } from 'vitest';
+import { NATURALS, NOTE_SETS, place, position } from './mandolin';
+import { fullName } from './note';
+
+test('naturals run from G3 to B5', () => {
+  expect(NATURALS).toHaveLength(17);
+  expect(NATURALS[0]).toMatchObject({ letter: 'G', octave: 3 });
+  expect(NATURALS.at(-1)).toMatchObject({ letter: 'B', octave: 5 });
+});
+
+test('finds first-position frets', () => {
+  expect(position({ letter: 'D', accidental: '', octave: 4 })).toBe('open D string');
+  expect(position({ letter: 'B', accidental: '', octave: 4 })).toBe('A string, fret 2');
+  expect(position({ letter: 'B', accidental: '', octave: 5 })).toBe('E string, fret 7');
+});
+
+test('groups notes into sets', () => {
+  const names = Object.fromEntries(
+    Object.entries(NOTE_SETS).map(([name, { notes }]) => [name, notes.map(fullName).join(' ')]),
+  );
+  expect(names).toMatchObject({
+    'Open strings': 'G3 D4 A4 E5',
+    'G string': 'G3 A3 B3 C4',
+    'D string': 'D4 E4 F4 G4',
+    'A string': 'A4 B4 C5 D5',
+    'E string': 'E5 F5 G5 A5 B5',
+    Sharps: 'G#3 A#3 C#4 D#4 F#4 G#4 A#4 C#5 D#5 F#5 G#5 A#5',
+    Flats: 'Ab3 Bb3 Db4 Eb4 Gb4 Ab4 Bb4 Db5 Eb5 Gb5 Ab5 Bb5',
+    'Key of G': 'G3 A3 B3 C4 D4 E4 F#4 G4 A4 B4 C5 D5 E5 F#5 G5 A5 B5',
+    'Key of D': 'G3 A3 B3 C#4 D4 E4 F#4 G4 A4 B4 C#5 D5 E5 F#5 G5 A5 B5',
+    'Key of A': 'G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 B4 C#5 D5 E5 F#5 G#5 A5 B5',
+  });
+});
+
+test('numbers tab lines from the top', () => {
+  expect(place({ letter: 'B', accidental: '', octave: 5 })).toMatchObject({ line: 1, fret: 7 });
+  expect(place({ letter: 'A', accidental: '', octave: 3 })).toMatchObject({ line: 4, fret: 2 });
+});
