@@ -1,14 +1,14 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { NATURALS } from './mandolin';
-import { noteName } from './note';
-import { choices, nextNote } from './quiz';
+import { fullName, noteName } from './note';
+import { choices, nextNote, updateWeights } from './quiz';
 
 // Both functions are random, so repeat each check.
 const RUNS = 100;
 
 test('never repeats the previous note', () => {
   for (let i = 0; i < RUNS; i++) {
-    expect(nextNote(NATURALS, NATURALS[0])).not.toBe(NATURALS[0]);
+    expect(nextNote(NATURALS, {}, NATURALS[0])).not.toBe(NATURALS[0]);
   }
 });
 
@@ -20,4 +20,30 @@ test('offers four different names including the answer', () => {
       expect(names).toContain(noteName(note));
     }
   }
+});
+
+test('a missed note comes up four times as often', () => {
+  const [previous, missed] = NATURALS;
+  const weights = updateWeights({}, missed, false);
+  const total = 4 + 15; // the missed note plus the 15 others that can follow
+  const random = vi.spyOn(Math, 'random');
+  const counts: Record<string, number> = {};
+  for (let i = 0; i < total; i++) {
+    random.mockReturnValue((i + 0.5) / total);
+    const name = fullName(nextNote(NATURALS, weights, previous));
+    counts[name] = (counts[name] ?? 0) + 1;
+  }
+  random.mockRestore();
+
+  expect(counts[fullName(missed)]).toBe(4);
+  expect(Object.keys(counts)).toHaveLength(16);
+});
+
+test('three right answers bring a missed note back to normal', () => {
+  const note = NATURALS[0];
+  let weights = updateWeights({ A4: 2 }, note, false);
+  expect(weights).toEqual({ A4: 2, G3: 4 });
+  for (let i = 0; i < 3; i++) weights = updateWeights(weights, note, true);
+  expect(weights).toEqual({ A4: 2 });
+  expect(updateWeights(weights, note, true)).toEqual({ A4: 2 });
 });

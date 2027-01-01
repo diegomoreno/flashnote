@@ -15,6 +15,11 @@ export function noteName(note: Note): string {
   return note.letter + note.accidental;
 }
 
+/** Name with the octave, e.g. "F#4". */
+export function fullName(note: Note): string {
+  return noteName(note) + note.octave;
+}
+
 /** Reads a typed name such as "f#" as "F#", or undefined if it isn't a note name. */
 export function parseName(text: string): string | undefined {
   const match = /^([a-g])([#b]?)$/i.exec(text.trim());

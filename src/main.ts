@@ -1,7 +1,8 @@
 import { NATURALS, position } from './mandolin';
 import { listen } from './mic';
-import { midiName, noteName, parseName, toMidi, type Note } from './note';
-import { choices, nextNote } from './quiz';
+import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
+import { loadWeights, saveWeights } from './progress';
+import { choices, nextNote, updateWeights } from './quiz';
 import { drawNote } from './stave';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
@@ -23,15 +24,16 @@ let listening = false;
 let answered = false;
 let timer = 0;
 let note: Note;
+let weights = loadWeights();
 let correct = 0;
 let total = 0;
 
 function showCard(): void {
   clearTimeout(timer);
   answered = false;
-  note = nextNote(NATURALS, note);
+  note = nextNote(NATURALS, weights, note);
   drawNote(staveEl, note);
-  hintEl.textContent = mode === 'mic' && showsAnswer() ? `${noteName(note)}${note.octave}: ${position(note)}` : '';
+  hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   choicesEl.replaceChildren();
@@ -135,6 +137,8 @@ function finish(isCorrect: boolean): void {
   answered = true;
   total++;
   if (isCorrect) correct++;
+  weights = updateWeights(weights, note, isCorrect);
+  saveWeights(weights);
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
   scoreEl.textContent = `${correct} / ${total}`;
