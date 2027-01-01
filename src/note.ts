@@ -29,6 +29,11 @@ export function fullName(note: Note): string {
 export const SHARP_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS['#'].includes(l) ? [l, `${l}#`] : [l]));
 const FLAT_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS.b.includes(l) ? [`${l}b`, l] : [l]));
 
+/** For display, e.g. "F♯4" for "F#4". */
+export function withSymbols(name: string): string {
+  return name.replace('#', '♯').replace('b', '♭');
+}
+
 /** E.g. "F#4", or "Gb4" with flats. */
 export function midiName(midi: number, useFlats = false): string {
   const names = useFlats ? FLAT_NAMES : SHARP_NAMES;

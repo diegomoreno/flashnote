@@ -1,7 +1,7 @@
 import { position } from './instrument';
 import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, toMidi, type Note } from './note';
+import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, toMidi, withSymbols, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { choices, keyChoices, nextNote } from './quiz';
 import { createSettings } from './settings';
@@ -38,7 +38,7 @@ const NEXT_CARD_MS = 1500;
 
 const ASK = 'Which note is this?';
 const KEYBOARD_HELP = document.createElement('span');
-KEYBOARD_HELP.innerHTML = 'Click a note or type it. Use <kbd>Shift</kbd> for # or <kbd>Control</kbd> for b.';
+KEYBOARD_HELP.innerHTML = 'Click a note or type it. Use <kbd>Shift</kbd> for ♯ or <kbd>Control</kbd> for ♭.';
 const hasKeyboard = matchMedia('(any-pointer: fine)');
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
@@ -148,7 +148,8 @@ function showChoices(): void {
     ...names.map((name) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = name;
+      button.value = name;
+      button.textContent = withSymbols(name);
       button.addEventListener('click', () => answer(name));
       return button;
     }),
@@ -156,7 +157,8 @@ function showChoices(): void {
 }
 
 function showPlayIt(): void {
-  if (loadShowAnswer()) hintEl.textContent = `${fullName(note)}: ${position(instrument, note, settings.set.string)}`;
+  if (loadShowAnswer())
+    hintEl.textContent = `${withSymbols(fullName(note))}: ${position(instrument, note, settings.set.string)}`;
   showListener();
 }
 
@@ -189,7 +191,7 @@ function hear(midi: number): void {
     nextCardTimer = setTimeout(showCard, NEXT_CARD_MS);
   } else {
     wrongTries++; // added to the tracker once answered, so it doesn't give the note away
-    showFeedback(`Heard ${midiName(midi, note.accidental === 'b')}. Try again.`, 'mic heard');
+    showFeedback(`Heard ${withSymbols(midiName(midi, note.accidental === 'b'))}. Try again.`, 'mic heard');
   }
 }
 
@@ -202,8 +204,8 @@ function answer(name: string): void {
   const isCorrect = name === expected;
   for (const button of choicesEl.querySelectorAll('button')) {
     button.disabled = true;
-    if (button.textContent === expected) button.className = 'correct';
-    else if (button.textContent === name) button.className = 'wrong';
+    if (button.value === expected) button.className = 'correct';
+    else if (button.value === name) button.className = 'wrong';
   }
   finish(isCorrect);
   if (autoplayEl.checked) playSound();
@@ -221,7 +223,7 @@ function finish(isCorrect: boolean): void {
   showFeedback(
     verdict,
     isCorrect ? 'correct' : 'wrong',
-    `${noteName(note)}: ${position(instrument, note, settings.set.string)}`,
+    `${withSymbols(noteName(note))}: ${position(instrument, note, settings.set.string)}`,
   );
   showNext('Next', 'Enter');
 }
@@ -259,7 +261,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 function pressChoice(name: string): void {
-  [...choicesEl.querySelectorAll('button')].find((button) => button.textContent === name)?.click();
+  [...choicesEl.querySelectorAll('button')].find((button) => button.value === name)?.click();
 }
 
 modesEl.addEventListener('change', (e) => {

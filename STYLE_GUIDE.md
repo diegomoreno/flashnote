@@ -108,7 +108,7 @@ Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 t
 
 - The staff is `--ink`. Tab lines are `--line`, so the staff stands out.
 - The note is always in the same place, with or without a sharp or flat.
-- Sharps and flats are written `#` and `b` in text.
+- Sharps and flats are written ♯ and ♭ in text. The code uses `#` and `b`, and `withSymbols()` converts them.
 
 ## Writing
 

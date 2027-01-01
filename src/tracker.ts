@@ -1,4 +1,4 @@
-import { fullName, type Note } from './note';
+import { fullName, withSymbols, type Note } from './note';
 import type { Results } from './progress';
 import { median } from './speed';
 
@@ -12,7 +12,7 @@ export function drawTracker(body: HTMLTableSectionElement, notes: Note[], result
     const row = body.insertRow();
     const header = document.createElement('th');
     header.scope = 'row';
-    header.textContent = name;
+    header.textContent = withSymbols(name);
     row.append(header);
     for (const value of [right + missed, right, missed, wrongTries, time]) {
       row.insertCell().textContent = String(value);

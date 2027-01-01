@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { hzToMidi, midiName, midiToHz, toMidi } from './note';
+import { hzToMidi, midiName, midiToHz, toMidi, withSymbols } from './note';
 
 test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'A', accidental: '', octave: 4 })).toBe(69);
@@ -15,6 +15,12 @@ test('names MIDI numbers', () => {
   const octave = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71];
   expect(octave.map((midi) => midiName(midi)).join(' ')).toBe('C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4');
   expect(octave.map((midi) => midiName(midi, true)).join(' ')).toBe('C4 Db4 D4 Eb4 E4 F4 Gb4 G4 Ab4 A4 Bb4 B4');
+});
+
+test('shows accidentals as symbols', () => {
+  expect(withSymbols('F#4')).toBe('F♯4');
+  expect(withSymbols('Bb')).toBe('B♭');
+  expect(withSymbols('B5')).toBe('B5');
 });
 
 test('converts MIDI numbers to pitches and back', () => {

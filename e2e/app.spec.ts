@@ -61,14 +61,14 @@ test('starts, answers and moves on with the keyboard', async ({ page }) => {
 });
 
 for (const { set, sign, modifier, other } of [
-  { set: 'Sharps', sign: '#', modifier: 'Shift', other: 'Control' },
-  { set: 'Flats', sign: 'b', modifier: 'Control', other: 'Shift' },
+  { set: 'Sharps', sign: '♯', modifier: 'Shift', other: 'Control' },
+  { set: 'Flats', sign: '♭', modifier: 'Control', other: 'Shift' },
 ]) {
   test(`answers with ${modifier} for ${sign}`, async ({ page }) => {
     await page.addInitScript((name) => localStorage.setItem('flashnote.set', name), set);
     await open(page);
     await page.keyboard.press('Enter');
-    await expect(feedback(page)).toHaveText('Click a note or type it. Use Shift for # or Control for b.');
+    await expect(feedback(page)).toHaveText('Click a note or type it. Use Shift for ♯ or Control for ♭.');
     const choice = page.locator('#choices button', { hasText: sign }).first();
     const [letter] = (await choice.textContent())!;
     await page.keyboard.press(`${other}+Key${letter}`);
@@ -285,7 +285,7 @@ test('changes the practice set and remembers it', async ({ page }) => {
   await expect(page.locator('#settings')).toBeHidden();
   await expect(page.locator('#set')).toHaveText('Key of G');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#choices button', { hasText: '#' })).not.toHaveCount(0);
+  await expect(page.locator('#choices button', { hasText: '♯' })).not.toHaveCount(0);
 
   await page.reload();
   await expect(next(page)).toHaveText('Start');
