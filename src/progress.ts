@@ -1,7 +1,7 @@
 import { fullName, type Note } from './note';
 import { addTime, isSlow } from './speed';
 
-export type Mode = 'choice' | 'mic';
+export type Mode = 'choice' | 'fret' | 'mic';
 
 /** How likely each note is to come up, by full name. Defaults to 1. */
 export type Weights = Record<string, number>;

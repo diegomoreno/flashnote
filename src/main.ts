@@ -1,9 +1,9 @@
-import { position } from './instrument';
+import { place, position } from './instrument';
 import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
 import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, toMidi, withSymbols, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
-import { choices, keyChoices, nextNote } from './quiz';
+import { choices, keyChoices, nextNote, placeChoices } from './quiz';
 import { createSettings } from './settings';
 import { playNote } from './sound';
 import { drawNote } from './stave';
@@ -36,15 +36,23 @@ const stopEl = document.querySelector<HTMLButtonElement>('#stop')!;
 // Long enough to read the answer.
 const NEXT_CARD_MS = 1500;
 
-const ASK = 'Which note is this?';
-const KEYBOARD_HELP = document.createElement('span');
-KEYBOARD_HELP.innerHTML = 'Click a note or type it. Use <kbd>Shift</kbd> for ♯ or <kbd>Control</kbd> for ♭.';
+const ASK_NAME = 'Which note is this?';
+const ASK_PLACE = 'Where do you play this?';
+const NAME_HELP = 'Click a note or type it. Use <kbd>Shift</kbd> for ♯ or <kbd>Control</kbd> for ♭.';
+const PLACE_HELP = 'Click where to play it, or type the fret or string. Use <kbd>0</kbd> for open.';
 const hasKeyboard = matchMedia('(any-pointer: fine)');
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
 const instrument = mandolin;
 instrumentEl.textContent = instrument.name;
 document.title += `: ${instrument.name}`;
+
+interface Choice {
+  html: string;
+  /** Each presses the choice, unless another choice shares it. */
+  keys: string[];
+  isCorrect: boolean;
+}
 
 interface AnswerMode {
   /** Shows the answer controls. */
@@ -57,7 +65,8 @@ interface AnswerMode {
 }
 
 const MODES: Record<Mode, AnswerMode> = {
-  choice: { ask: showChoices, missed: 'Not quite.', autoplay: true },
+  choice: { ask: showNames, missed: 'Not quite.', autoplay: true },
+  fret: { ask: showPlaces, missed: 'Not quite.', autoplay: true },
   // No autoplay, because the player has just played the note.
   mic: { ask: showPlayIt, begin: startListener, missed: 'Answer:', autoplay: false },
 };
@@ -108,7 +117,12 @@ function showCard(): void {
 
 function drawCard(): void {
   const { key, string } = settings.set;
-  drawNote(staveEl, instrument, running ? note : undefined, { key, string, tab: tabEl.checked });
+  drawNote(staveEl, instrument, running ? note : undefined, {
+    key,
+    string,
+    tab: tabEl.checked,
+    hideFret: mode === 'fret' && !answered,
+  });
   staveEl.ariaLabel = running ? 'A note on the treble clef' : 'An empty treble clef staff';
 }
 
@@ -141,19 +155,49 @@ function showFeedback(text: string | Node, look: Look = '', details = ''): void 
   feedbackEl.className = look;
 }
 
-function showChoices(): void {
+function showNames(): void {
   const names = settings.set.key ? keyChoices(note) : choices(note);
-  showFeedback(hasKeyboard.matches ? KEYBOARD_HELP : ASK);
-  choicesEl.replaceChildren(
-    ...names.map((name) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.value = name;
-      button.textContent = withSymbols(name);
-      button.addEventListener('click', () => answer(name));
-      return button;
-    }),
+  showChoices(
+    ASK_NAME,
+    NAME_HELP,
+    names.map((name) => ({ html: withSymbols(name), keys: [name], isCorrect: name === noteName(note) })),
   );
+}
+
+function showPlaces(): void {
+  const answer = place(instrument, note, settings.set.string);
+  showChoices(
+    ASK_PLACE,
+    PLACE_HELP,
+    placeChoices(instrument, note, settings.set).map(({ string, fret }) => ({
+      html: `<span>${fret === 0 ? 'Open' : `Fret ${fret}`} <small>${string} string</small></span>`,
+      keys: [String(fret), string],
+      isCorrect: string === answer.string && fret === answer.fret,
+    })),
+  );
+}
+
+function showChoices(question: string, help: string, options: Choice[]): void {
+  const message = document.createElement('span');
+  message.innerHTML = hasKeyboard.matches ? help : question;
+  showFeedback(message);
+  choicesEl.ariaLabel = question;
+  const buttons = options.map(({ html, keys, isCorrect }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.innerHTML = html;
+    button.dataset.keys = keys.join(' ');
+    button.addEventListener('click', () => {
+      button.className = 'wrong';
+      buttons[options.findIndex((option) => option.isCorrect)].className = 'correct';
+      for (const other of buttons) other.disabled = true;
+      finish(isCorrect);
+      if (autoplayEl.checked) playSound();
+      nextEl.focus();
+    });
+    return button;
+  });
+  choicesEl.replaceChildren(...buttons);
 }
 
 function showPlayIt(): void {
@@ -199,23 +243,11 @@ function playSound(): void {
   listener.ignoreFor(playNote(toMidi(note)));
 }
 
-function answer(name: string): void {
-  const expected = noteName(note);
-  const isCorrect = name === expected;
-  for (const button of choicesEl.querySelectorAll('button')) {
-    button.disabled = true;
-    if (button.value === expected) button.className = 'correct';
-    else if (button.value === name) button.className = 'wrong';
-  }
-  finish(isCorrect);
-  if (autoplayEl.checked) playSound();
-  nextEl.focus();
-}
-
 function finish(isCorrect: boolean): void {
   clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
+  drawCard(); // shows the fret that Find It hides
   // Reloaded so that two open tabs don't overwrite each other's results.
   saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
@@ -260,8 +292,9 @@ document.addEventListener('keydown', (e) => {
   pressChoice(e.shiftKey ? `${key}#` : key);
 });
 
-function pressChoice(name: string): void {
-  [...choicesEl.querySelectorAll('button')].find((button) => button.value === name)?.click();
+function pressChoice(key: string): void {
+  const matches = choicesEl.querySelectorAll<HTMLButtonElement>(`[data-keys~='${CSS.escape(key)}']`);
+  if (matches.length === 1) matches[0].click();
 }
 
 modesEl.addEventListener('change', (e) => {

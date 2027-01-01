@@ -1,5 +1,7 @@
-import { ACCIDENTAL_LETTERS, fullName, LETTERS, SHARP_NAMES, type Note } from './note';
+import { place, type Instrument, type Place } from './instrument';
+import { ACCIDENTAL_LETTERS, fullName, LETTERS, SHARP_NAMES, toMidi, type Note } from './note';
 import type { Weights } from './progress';
+import type { NoteSet } from './sets';
 
 function pick<T>(items: T[]): T {
   return items[Math.floor(Math.random() * items.length)];
@@ -31,4 +33,17 @@ export function keyChoices(note: Note): string[] {
   const index = SHARP_NAMES.indexOf(note.letter);
   const start = index - pick(ACCIDENTAL_LETTERS['#'].includes(note.letter) ? [0, 1, 2] : [0, 1, 2, 3]);
   return [0, 1, 2, 3].map((i) => SHARP_NAMES[(start + i + SHARP_NAMES.length) % SHARP_NAMES.length]);
+}
+
+/**
+ * Where to play the note, plus three places for nearby notes in the set, from the lowest.
+ * All are different pitches, because a note can be played in two places.
+ */
+export function placeChoices(instrument: Instrument, note: Note, { notes, key, string }: NoteSet): Place[] {
+  // The staff doesn't show the note's sharp in a key, so offer the frets on either side too.
+  const pool = key ? instrument.notes : notes;
+  const byPitch = new Map(pool.map((n) => [toMidi(n), n]));
+  const index = [...byPitch.keys()].indexOf(toMidi(note));
+  const start = Math.max(0, Math.min(index - pick([0, 1, 2, 3]), byPitch.size - 4));
+  return [...byPitch.values()].slice(start, start + 4).map((n) => place(instrument, n, string));
 }

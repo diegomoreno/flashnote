@@ -57,5 +57,6 @@ test('shows the fret on the tab', () => {
   expect(frets(staveSvg(mandolin, note('B', '', 4), { tab: true }))).toEqual(['2']);
   expect(frets(staveSvg(mandolin, note('D', '', 4), { string: 'G', tab: true }))).toEqual(['7']);
   expect(frets(staveSvg(mandolin, note('B', '', 4), { tab: false }))).toEqual([]);
+  expect(frets(staveSvg(mandolin, note('B', '', 4), { tab: true, hideFret: true }))).toEqual([]);
   expect(frets(staveSvg(mandolin, undefined, { tab: true }))).toEqual([]);
 });

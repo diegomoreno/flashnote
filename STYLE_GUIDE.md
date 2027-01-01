@@ -44,6 +44,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Text | Size | Weight |
 | --- | --- | --- |
 | Answer choices | 28px | 700 |
+| String names in the answer choices | 15px | 500 |
 | App name | 24px | 700 |
 | Instrument name, under the app name | 15px | 400 |
 | Settings headings | 22px | 700 |
@@ -115,5 +116,5 @@ Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 t
 - Use short, plain sentences: "Listening. Play the note."
 - Say what happened, then what to do: "Heard D5. Try again."
 - Be kind about mistakes: "Not quite.", never "Wrong!"
-- Use sentence case. The answer modes are names, so they keep their capitals: Multiple Choice, Play It.
+- Use sentence case. The answer modes are names, so they keep their capitals: Name It, Find It, Play It.
 - Name buttons for what they do: "Show answer", "Hear it".

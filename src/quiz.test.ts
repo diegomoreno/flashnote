@@ -1,8 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import { mandolin } from './instruments/mandolin';
+import { place } from './instrument';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
-import { choices, keyChoices, nextNote } from './quiz';
+import { choices, keyChoices, nextNote, placeChoices } from './quiz';
 import { noteSets } from './sets';
 
 const SETS = noteSets(mandolin);
@@ -56,6 +57,20 @@ test('offers only naturals and sharps in a key', () => {
         expect(names).toContain(note.letter);
         if (!'EB'.includes(note.letter)) expect(names).toContain(`${note.letter}#`);
         expect(names.join('')).not.toContain('b');
+      }
+    }
+  }
+});
+
+test('offers four places at different pitches, including the answer', () => {
+  for (const set of Object.values(SETS)) {
+    for (const note of set.notes) {
+      for (let i = 0; i < RUNS; i++) {
+        const places = placeChoices(mandolin, note, set);
+        const pitches = places.map(({ line, fret }) => mandolin.strings[line - 1].midi + fret);
+        expect(new Set(pitches).size).toBe(4);
+        expect(places).toContainEqual(place(mandolin, note, set.string));
+        if (set.string) expect(new Set(places.map(({ string }) => string))).toEqual(new Set([set.string]));
       }
     }
   }

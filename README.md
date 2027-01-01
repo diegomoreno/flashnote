@@ -1,20 +1,22 @@
 # Flashnote
 
-Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you pick its name, and the app shows where to play it.
+Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, and you name it, find it on the fretboard or play it.
 
 Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Opening the settings or leaving the page stops it too.
+
+Choose how to answer above the card. Name It asks for the note's name, and Find It asks for its string and fret. Both give you four choices.
 
 Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
 Open the settings at the top to focus on a few notes: the open strings, one string at a time with its sharps and flats, all the sharps or flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff. The theme follows your system unless you choose Light or Dark there too.
 
-Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
+Turn on Show tab, or press T, to see each note's string and fret under the staff. In Find It, the fret stays hidden until you answer. In Play It, the tab gives the answer away.
 
-In Multiple Choice, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
+In Name It and Find It, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
-Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Multiple Choice, click a note or press its letter, with Shift for its sharp or Control for its flat. Enter also presses Start and Next. In Play It, press S to show the answer.
+Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Name It, click a note or press its letter, with Shift for its sharp or Control for its flat. In Find It, click a place or press its fret, with 0 for open. Press the string's letter instead if only one choice is on that string. Enter also presses Start and Next. In Play It, press S to show the answer.
 
 ## Develop
 
@@ -43,6 +45,7 @@ Some parts still assume a mandolin. Before you add another instrument, check:
 - **Staff** (`src/stave.ts`): it's always a treble clef at true pitch, and low notes run into the tab. Guitar is written an octave higher than it sounds.
 - **Tab and positions** (`src/instrument.ts`): every instrument is expected to have frets, with its strings in order of pitch. Violin, piano and high-G ukulele don't fit.
 - **Practice sets** (`src/sets.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
+- **Shortcuts** (`src/main.ts`): Find It expects one-letter string names and frets up to 9.
 - **Microphone** (`src/mic.ts`): it's tuned for a mandolin. Lower notes may need a larger `FRAME_SIZE`. The recording and replay tools are for mandolin too.
 - **Sound** (`src/sound.ts`): it imitates a mandolin's paired strings.
 

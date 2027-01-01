@@ -37,6 +37,8 @@ interface StaveOptions {
   /** The string to show on the tab. */
   string?: string;
   tab: boolean;
+  /** Leaves the fret off the tab. */
+  hideFret?: boolean;
 }
 
 /** Accidentals don't move the note. */
@@ -63,7 +65,11 @@ export function drawNote(
   el.innerHTML = staveSvg(instrument, note, options);
 }
 
-export function staveSvg(instrument: Instrument, note: Note | undefined, { key, string, tab }: StaveOptions): string {
+export function staveSvg(
+  instrument: Instrument,
+  note: Note | undefined,
+  { key, string, tab, hideFret }: StaveOptions,
+): string {
   const numLines = instrument.strings.length;
   const height = STAVE_HEIGHT + (tab ? TAB_MARGIN + (numLines - 1) * LINE_SPACING : 0);
   const staffLines = [0, 1, 2, 3, 4].map((i) => TOP_LINE + i * LINE_SPACING);
@@ -92,7 +98,7 @@ export function staveSvg(instrument: Instrument, note: Note | undefined, { key, 
     const middle = TAB_TOP + ((numLines - 1) * LINE_SPACING) / 2;
     parts.push(lines(tabLines, MARGIN, WIDTH - MARGIN, TAB_LINES));
     [...'TAB'].forEach((letter, i) => parts.push(text(letter, 16.25, middle + (i - 1) * LINE_SPACING + 3.75, 10.6)));
-    if (note) {
+    if (note && !hideFret) {
       const { line, fret } = place(instrument, note, string);
       const y = tabLines[line - 1];
       // Hides the line behind the number.

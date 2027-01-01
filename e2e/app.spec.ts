@@ -78,6 +78,34 @@ for (const { set, sign, modifier, other } of [
   });
 }
 
+test('asks where to play a note in Find It', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('flashnote.set', 'G string'));
+  await open(page);
+  await page.getByLabel('Find It').check();
+  await page.getByLabel('Show tab').check();
+  await next(page).click();
+  const choice = page.locator('#choices button').first();
+  await expect(page.locator('#choices button', { hasText: 'G string' })).toHaveCount(4);
+  const fret = page.locator('#stave text', { hasText: /\d/ });
+  await expect(fret).toHaveCount(0); // it would give the answer away
+  await page.keyboard.press('g'); // all four are on this string
+  await expect(page.locator('#choices button:enabled')).toHaveCount(4);
+  await page.keyboard.press(/\d/.exec((await choice.textContent())!)?.[0] ?? '0');
+  await expect(choice).toHaveClass(/correct|wrong/);
+  await expect(page.locator('#choices .correct')).toHaveCount(1);
+  await expect(fret).toHaveCount(1);
+  expect(await seen(page)).toBe(1);
+});
+
+test('picks an open string by its letter in Find It', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('flashnote.set', 'Open strings'));
+  await open(page);
+  await page.getByLabel('Find It').check();
+  await next(page).click();
+  await page.keyboard.press('a');
+  await expect(page.locator('#choices button', { hasText: 'A string' })).toHaveClass(/correct|wrong/);
+});
+
 test('makes messages bold only once there is a result', async ({ page }) => {
   await open(page);
   const message = feedback(page).locator('strong');
@@ -174,7 +202,7 @@ test('selects the mode it uses after going back to the page', async ({ page }) =
   await expect(next(page)).toHaveText('Start');
   await next(page).click();
   await expect(page.locator('#choices button')).toHaveCount(4);
-  await expect(page.getByLabel('Multiple Choice')).toBeChecked();
+  await expect(page.getByLabel('Name It')).toBeChecked();
 });
 
 test('says when the microphone is unplugged', async ({ page }) => {
@@ -239,10 +267,12 @@ test('shows the answer in Play It with S', async ({ page }) => {
   await expect(page.locator('#autoplay-option')).toBeHidden();
   await next(page).click();
   await expect(feedback(page)).toContainText('Listening');
+  for (const key of 'ABCDEFG') await page.keyboard.press(key);
+  await expect(feedback(page)).toContainText('Listening');
   await page.keyboard.press('s');
   await expect(feedback(page)).toContainText('Answer:');
   // Switching modes mid-practice swaps the controls.
-  await page.getByLabel('Multiple Choice').check();
+  await page.getByLabel('Name It').check();
   await expect(page.locator('#choices button')).toHaveCount(4);
   await expect(page.locator('#autoplay-option')).toBeVisible();
   await page.getByLabel('Play It').check();
@@ -275,6 +305,13 @@ for (const width of [320, 353]) {
     const right = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().right);
     expect(await right('#menu')).toBeLessThanOrEqual(width - 16); // the page's padding
     expect(await right('#hear')).toBeLessThanOrEqual(await right('#options'));
+    await page.getByLabel('Find It').check();
+    await next(page).click();
+    await page.locator('#choices button').first().click();
+    const answer = page.locator('#choices .correct');
+    expect(await answer.evaluate((el) => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight])).toEqual(
+      [0, 0],
+    );
   });
 }
 
