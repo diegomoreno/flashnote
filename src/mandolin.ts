@@ -48,19 +48,32 @@ export function position(note: Note): string {
   return fret === 0 ? `open ${string} string` : `${string} string, fret ${fret}`;
 }
 
+export interface NoteSet {
+  notes: Note[];
+  /** Major key whose signature is drawn, so the notes themselves are drawn without accidentals. */
+  key?: string;
+}
+
 /** Groups of notes to practice, by name. */
-export const NOTE_SETS: Record<string, Note[]> = {
-  'Natural notes': NATURALS,
-  'Open strings': NATURALS.filter((note) => place(note).fret === 0),
+export const NOTE_SETS: Record<string, NoteSet> = {
+  'Natural notes': { notes: NATURALS },
+  'Open strings': { notes: NATURALS.filter((note) => place(note).fret === 0) },
   'G string': onString('G'),
   'D string': onString('D'),
   'A string': onString('A'),
   'E string': onString('E'),
-  Sharps: SHARPS,
-  Flats: FLATS,
-  Everything: ALL_NOTES,
+  Sharps: { notes: SHARPS },
+  Flats: { notes: FLATS },
+  Everything: { notes: ALL_NOTES },
+  'Key of G': inKey('G', 'F'),
+  'Key of D': inKey('D', 'FC'),
+  'Key of A': inKey('A', 'FCG'),
 };
 
-function onString(name: string): Note[] {
-  return NATURALS.filter((note) => place(note).string === name);
+function onString(name: string): NoteSet {
+  return { notes: NATURALS.filter((note) => place(note).string === name) };
+}
+
+function inKey(key: string, sharps: string): NoteSet {
+  return { key, notes: ALL_NOTES.filter((note) => note.accidental === (sharps.includes(note.letter) ? '#' : '')) };
 }

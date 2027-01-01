@@ -51,7 +51,7 @@ function showCard(): void {
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  note = nextNote(NOTE_SETS[setEl.value], weights, note);
+  note = nextNote(NOTE_SETS[setEl.value].notes, weights, note);
   drawCard();
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
@@ -69,7 +69,10 @@ function showsAnswer(): boolean {
 }
 
 function drawCard(): void {
-  drawNote(staveEl, note, tabEl.checked ? place(note) : undefined);
+  drawNote(staveEl, note, {
+    key: NOTE_SETS[setEl.value].key,
+    tab: tabEl.checked ? place(note) : undefined,
+  });
 }
 
 function showTracker(): void {
@@ -83,7 +86,7 @@ function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void
 }
 
 function showChoices(): void {
-  const hasAccidentals = NOTE_SETS[setEl.value].some((n) => n.accidental);
+  const hasAccidentals = NOTE_SETS[setEl.value].notes.some((n) => n.accidental);
   showFeedback(`Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`);
   const names = hasAccidentals ? accidentalChoices(note) : choices(note);
   choicesEl.replaceChildren(

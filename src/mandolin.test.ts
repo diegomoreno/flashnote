@@ -16,7 +16,7 @@ test('finds first-position frets', () => {
 
 test('groups notes into sets', () => {
   const names = Object.fromEntries(
-    Object.entries(NOTE_SETS).map(([name, notes]) => [name, notes.map(fullName).join(' ')]),
+    Object.entries(NOTE_SETS).map(([name, { notes }]) => [name, notes.map(fullName).join(' ')]),
   );
   expect(names).toMatchObject({
     'Open strings': 'G3 D4 A4 E5',
@@ -26,6 +26,9 @@ test('groups notes into sets', () => {
     'E string': 'E5 F5 G5 A5 B5',
     Sharps: 'G#3 A#3 C#4 D#4 F#4 G#4 A#4 C#5 D#5 F#5 G#5 A#5',
     Flats: 'Ab3 Bb3 Db4 Eb4 Gb4 Ab4 Bb4 Db5 Eb5 Gb5 Ab5 Bb5',
+    'Key of G': 'G3 A3 B3 C4 D4 E4 F#4 G4 A4 B4 C5 D5 E5 F#5 G5 A5 B5',
+    'Key of D': 'G3 A3 B3 C#4 D4 E4 F#4 G4 A4 B4 C#5 D5 E5 F#5 G5 A5 B5',
+    'Key of A': 'G#3 A3 B3 C#4 D4 E4 F#4 G#4 A4 B4 C#5 D5 E5 F#5 G#5 A5 B5',
   });
 });
 

@@ -14,8 +14,11 @@ const WIDTH = 220;
 const STAVE_HEIGHT = 160;
 const TAB_HEIGHT = 80;
 
-/** Draws a note on the treble clef, with mandolin tab below it if given a place. */
-export function drawNote(el: HTMLDivElement, note: Note, tab?: Place): void {
+/**
+ * Draws a note on the treble clef. With a major key, its signature stands in for the note's
+ * accidental. With a place, mandolin tab is drawn below.
+ */
+export function drawNote(el: HTMLDivElement, note: Note, { key, tab }: { key?: string; tab?: Place }): void {
   const height = STAVE_HEIGHT + (tab ? TAB_HEIGHT : 0);
   el.replaceChildren();
   const renderer = new Renderer(el, Renderer.Backends.SVG);
@@ -23,6 +26,7 @@ export function drawNote(el: HTMLDivElement, note: Note, tab?: Place): void {
   const context = renderer.getContext();
 
   const stave = new Stave(10, 20, WIDTH - 20).addClef('treble');
+  if (key) stave.addKeySignature(key);
   stave.setNoteStartX(WIDTH / 2);
   stave.setContext(context).draw();
 
@@ -30,7 +34,7 @@ export function drawNote(el: HTMLDivElement, note: Note, tab?: Place): void {
     keys: [`${note.letter}${note.accidental}/${note.octave}`],
     duration: 'w',
   });
-  if (note.accidental) staveNote.addModifier(new Accidental(note.accidental));
+  if (note.accidental && !key) staveNote.addModifier(new Accidental(note.accidental));
   Formatter.FormatAndDraw(context, stave, [staveNote]);
 
   if (tab) {
