@@ -2,7 +2,7 @@ import { createListener } from './listener';
 import { ALL_NOTES, NOTE_SETS, SET_GROUPS, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
-import { accidentalChoices, choices, nextNote } from './quiz';
+import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
 import { playNote } from './sound';
 import { drawNote } from './stave';
 import {
@@ -156,10 +156,11 @@ function drawSets(): void {
 }
 
 function showChoices(): void {
-  const hasAccidentals = NOTE_SETS[set].notes.some((n) => n.accidental);
+  const { key, notes } = NOTE_SETS[set];
+  const hasAccidentals = notes.some((n) => n.accidental);
   const help = `Click a note or press its letter.${hasAccidentals ? ' Add Shift for # or b.' : ''}`;
   showFeedback(hasKeyboard.matches ? help : ASK);
-  const names = hasAccidentals ? accidentalChoices(note) : choices(note);
+  const names = key ? keyChoices(note) : hasAccidentals ? accidentalChoices(note) : choices(note);
   choicesEl.replaceChildren(
     ...names.map((name) => {
       const button = document.createElement('button');

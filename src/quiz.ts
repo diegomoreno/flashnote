@@ -1,4 +1,4 @@
-import { fullName, LETTERS, type Letter, type Note } from './note';
+import { fullName, LETTERS, SHARP_NAMES, type Letter, type Note } from './note';
 import type { Weights } from './progress';
 
 function pick<T>(items: T[]): T {
@@ -38,6 +38,16 @@ export function accidentalChoices(note: Note): string[] {
   return [letterAt(start), letterAt(start + 1)].flatMap((letter) =>
     sign === '#' ? [letter, letter + sign] : [letter + sign, letter],
   );
+}
+
+/**
+ * Four neighboring names for a card in a key with sharps, e.g. E, F, F#, G. Flats would give
+ * themselves away. A letter that can be sharp is offered both ways, because that's the easy mistake.
+ */
+export function keyChoices(note: Note): string[] {
+  const index = SHARP_NAMES.indexOf(note.letter);
+  const start = index - pick(SHARP_LETTERS.includes(note.letter) ? [0, 1, 2] : [0, 1, 2, 3]);
+  return [0, 1, 2, 3].map((i) => SHARP_NAMES[(start + i + SHARP_NAMES.length) % SHARP_NAMES.length]);
 }
 
 function lettersFor(sign: '#' | 'b'): string {

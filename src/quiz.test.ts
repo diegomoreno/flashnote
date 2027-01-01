@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import { ALL_NOTES, NATURALS } from './mandolin';
+import { ALL_NOTES, NATURALS, NOTE_SETS } from './mandolin';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
-import { accidentalChoices, choices, nextNote } from './quiz';
+import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
 
 // Both functions are random, so repeat each check.
 const RUNS = 100;
@@ -51,6 +51,22 @@ test('offers sharps or flats in pairs', () => {
       const names = accidentalChoices(note);
       expect(new Set(names).size).toBe(4);
       expect(names).toContain(noteName(note));
+    }
+  }
+});
+
+test('offers only naturals and sharps in a key', () => {
+  for (const { key, notes } of Object.values(NOTE_SETS)) {
+    if (!key) continue;
+    for (const note of notes) {
+      for (let i = 0; i < RUNS; i++) {
+        const names = keyChoices(note);
+        expect(new Set(names).size).toBe(4);
+        expect(names).toContain(noteName(note));
+        expect(names).toContain(note.letter);
+        if (!'EB'.includes(note.letter)) expect(names).toContain(`${note.letter}#`);
+        expect(names.join('')).not.toContain('b');
+      }
     }
   }
 });
