@@ -141,7 +141,7 @@ function finish(isCorrect: boolean): void {
   saveWeights(weights);
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
-  scoreEl.textContent = `${correct} / ${total}`;
+  scoreEl.textContent = `${correct} of ${total} correct`;
   nextEl.textContent = 'Next';
   nextEl.hidden = false;
 }
