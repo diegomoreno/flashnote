@@ -68,8 +68,11 @@ export function openMic(): Promise<MediaStream> {
   });
 }
 
-/** Reports the note of each pluck until the signal aborts. Rejects if the microphone can't be used. */
-export async function listen(signal: AbortSignal, onMidi: (midi: number) => void): Promise<void> {
+/**
+ * Reports the note of each pluck until the signal aborts, and if the microphone is lost before then.
+ * Rejects if the microphone can't be used.
+ */
+export async function listen(signal: AbortSignal, onMidi: (midi: number) => void, onLost: () => void): Promise<void> {
   const stream = await openMic();
   const context = new AudioContext();
   // Not left to read(), which the browser pauses while the page is hidden.
@@ -79,6 +82,8 @@ export async function listen(signal: AbortSignal, onMidi: (midi: number) => void
   }
   if (signal.aborted) return release();
   signal.addEventListener('abort', release);
+  // Only when it's unplugged or blocked: stopping the track ourselves doesn't send this.
+  stream.getAudioTracks()[0].addEventListener('ended', onLost);
 
   const analyser = new AnalyserNode(context, { fftSize: FRAME_SIZE });
   context.createMediaStreamSource(stream).connect(analyser);

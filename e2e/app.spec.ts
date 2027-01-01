@@ -143,3 +143,13 @@ test('selects the mode it uses after going back to the page', async ({ page }) =
   await expect(page.locator('#choices button')).toHaveCount(4);
   await expect(page.getByLabel('Multiple Choice')).toBeChecked();
 });
+
+test('says when the microphone is unplugged', async ({ page }) => {
+  await fakeMicrophone(page);
+  await open(page);
+  await page.getByLabel('Play It').check();
+  await next(page).click();
+  await expect(feedback(page)).toContainText('Listening');
+  await page.evaluate('unplug()');
+  await expect(feedback(page)).toContainText('Microphone disconnected.');
+});
