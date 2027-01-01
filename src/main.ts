@@ -3,7 +3,7 @@ import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
 import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
-import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
+import { choices, keyChoices, nextNote } from './quiz';
 import { createSettings } from './settings';
 import { playNote } from './sound';
 import { drawNote } from './stave';
@@ -146,9 +146,7 @@ function showFeedback(text: string | Node, look: Look = '', details = ''): void 
 }
 
 function showChoices(): void {
-  const { key, notes } = settings.set;
-  const hasAccidentals = notes.some((n) => n.accidental);
-  const names = key ? keyChoices(note) : hasAccidentals ? accidentalChoices(note) : choices(note);
+  const names = settings.set.key ? keyChoices(note) : choices(note);
   showFeedback(hasKeyboard.matches ? KEYBOARD_HELP : ASK);
   choicesEl.replaceChildren(
     ...names.map((name) => {

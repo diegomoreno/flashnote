@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { mandolin } from './instruments/mandolin';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
-import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
+import { choices, keyChoices, nextNote } from './quiz';
 import { noteSets } from './sets';
 
 const SETS = noteSets(mandolin);
@@ -17,12 +17,13 @@ test('never repeats the previous note', () => {
   }
 });
 
-test('offers four different names including the answer', () => {
-  for (const note of NATURALS) {
+test('offers four different names with the same accidental, including the answer', () => {
+  for (const note of mandolin.notes) {
     for (let i = 0; i < RUNS; i++) {
       const names = choices(note);
       expect(new Set(names).size).toBe(4);
       expect(names).toContain(noteName(note));
+      for (const name of names) expect(name.slice(1)).toBe(note.accidental);
     }
   }
 });
@@ -42,21 +43,6 @@ test('a missed note comes up four times as often', () => {
 
   expect(counts[fullName(missed)]).toBe(4);
   expect(Object.keys(counts)).toHaveLength(16);
-});
-
-test('offers sharps or flats in pairs', () => {
-  const sharp = { letter: 'F', accidental: '#', octave: 4 } as const;
-  expect(accidentalChoices(sharp)).toEqual(['F', 'F#', 'G', 'G#']);
-  const flat = { letter: 'B', accidental: 'b', octave: 4 } as const;
-  expect(accidentalChoices(flat)).toEqual(['Ab', 'A', 'Bb', 'B']);
-
-  for (const note of mandolin.notes) {
-    for (let i = 0; i < RUNS; i++) {
-      const names = accidentalChoices(note);
-      expect(new Set(names).size).toBe(4);
-      expect(names).toContain(noteName(note));
-    }
-  }
 });
 
 test('offers only naturals and sharps in a key', () => {

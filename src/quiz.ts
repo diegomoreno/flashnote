@@ -1,4 +1,4 @@
-import { ACCIDENTAL_LETTERS, fullName, LETTERS, SHARP_NAMES, type Letter, type Note } from './note';
+import { ACCIDENTAL_LETTERS, fullName, LETTERS, SHARP_NAMES, type Note } from './note';
 import type { Weights } from './progress';
 
 function pick<T>(items: T[]): T {
@@ -13,29 +13,14 @@ export function nextNote(notes: Note[], weights: Weights, previous?: Note): Note
   return candidates.find((note) => (roll -= weightOf(note)) < 0)!;
 }
 
-/** The note's name plus three nearby natural ones, in musical order from the lowest. */
-export function choices(note: Note): string[] {
-  const index = LETTERS.indexOf(note.letter);
-  const start = index - pick([0, 1, 2, 3]);
-  return [0, 1, 2, 3].map((i) => letterAt(start + i));
-}
-
 /**
- * The note's letter and a neighbor, each with and without the accidental, e.g. F, F#, G, G#.
- * A lone sharp would give itself away.
+ * The note's name plus three nearby ones, in musical order from the lowest.
+ * All have the note's accidental, because the staff shows it.
  */
-export function accidentalChoices(note: Note): string[] {
-  const signs = (['#', 'b'] as const).filter((sign) =>
-    note.accidental ? sign === note.accidental : ACCIDENTAL_LETTERS[sign].includes(note.letter),
-  );
-  const sign = pick(signs);
-  const index = LETTERS.indexOf(note.letter);
-  const start = pick(
-    [index - 1, index].filter((i) => [i, i + 1].every((j) => ACCIDENTAL_LETTERS[sign].includes(letterAt(j)))),
-  );
-  return [letterAt(start), letterAt(start + 1)].flatMap((letter) =>
-    sign === '#' ? [letter, letter + sign] : [letter + sign, letter],
-  );
+export function choices({ letter, accidental }: Note): string[] {
+  const letters = accidental ? ACCIDENTAL_LETTERS[accidental] : LETTERS;
+  const start = letters.indexOf(letter) - pick([0, 1, 2, 3]);
+  return [0, 1, 2, 3].map((i) => letters[(start + i + letters.length) % letters.length] + accidental);
 }
 
 /**
@@ -46,8 +31,4 @@ export function keyChoices(note: Note): string[] {
   const index = SHARP_NAMES.indexOf(note.letter);
   const start = index - pick(ACCIDENTAL_LETTERS['#'].includes(note.letter) ? [0, 1, 2] : [0, 1, 2, 3]);
   return [0, 1, 2, 3].map((i) => SHARP_NAMES[(start + i + SHARP_NAMES.length) % SHARP_NAMES.length]);
-}
-
-function letterAt(index: number): Letter {
-  return LETTERS[(index + LETTERS.length) % LETTERS.length];
 }
