@@ -39,3 +39,6 @@ Temporary Items
 ### Node ###
 node_modules
 dist
+
+### Microphone test recordings ###
+flashnote-recording*.json

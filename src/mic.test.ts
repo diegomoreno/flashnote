@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { detectMidi, FRAME_SIZE } from './mic';
+import { createHold, detectMidi, FRAME_SIZE } from './mic';
 
 const SAMPLE_RATE = 48000;
 
@@ -24,4 +24,18 @@ test('ignores quiet sound and noise', () => {
   expect(detectMidi(course(69, 0.001), SAMPLE_RATE)).toBeUndefined();
   const noise = Float32Array.from({ length: FRAME_SIZE }, () => Math.random() - 0.5);
   expect(detectMidi(noise, SAMPLE_RATE)).toBeUndefined();
+});
+
+test('ignores sounds below the mandolin', () => {
+  expect(detectMidi(course(43), SAMPLE_RATE)).toBeUndefined();
+});
+
+test('waits for a note to hold steady', () => {
+  const hold = createHold();
+  expect(hold(67, 0)).toBeUndefined();
+  expect(hold(55, 50)).toBeUndefined();
+  expect(hold(55, 149)).toBeUndefined();
+  expect(hold(55, 150)).toBe(55);
+  expect(hold(undefined, 160)).toBeUndefined();
+  expect(hold(55, 170)).toBeUndefined();
 });
