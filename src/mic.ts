@@ -16,12 +16,16 @@ export function detectMidi(frame: Float32Array, sampleRate: number): number | un
   return clarity >= MIN_CLARITY ? Math.round(69 + 12 * Math.log2(hz / 440)) : undefined;
 }
 
-/** Reports every note heard until the signal aborts. Rejects if the microphone can't be used. */
-export async function listen(signal: AbortSignal, onMidi: (midi: number) => void): Promise<void> {
+export function openMic(): Promise<MediaStream> {
   // Browser voice processing distorts plucked notes, so turn it off.
-  const stream = await navigator.mediaDevices.getUserMedia({
+  return navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   });
+}
+
+/** Reports every note heard until the signal aborts. Rejects if the microphone can't be used. */
+export async function listen(signal: AbortSignal, onMidi: (midi: number) => void): Promise<void> {
+  const stream = await openMic();
   const context = new AudioContext();
   const analyser = new AnalyserNode(context, { fftSize: FRAME_SIZE });
   context.createMediaStreamSource(stream).connect(analyser);
