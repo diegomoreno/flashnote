@@ -12,7 +12,7 @@ Open the settings at the top to focus on a few notes: the open strings, one stri
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Find It, the fret stays hidden until you answer. In Play It, the tab gives the answer away.
 
-In Name It and Find It, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
+In Name It and Find It, turn on Play sound after answering to hear the note after you answer. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. Name It, Find It and Play It each keep their own results, so a note you can name but not find still comes up in Find It. All of this is remembered in your browser until you press Reset, which clears only the mode you're in.
 

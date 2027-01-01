@@ -53,9 +53,8 @@ export function saveShowTab(show: boolean): void {
   store.setItem(TAB_KEY, String(show));
 }
 
-/** On by default. */
 export function loadAutoplay(): boolean {
-  return store.getItem(AUTOPLAY_KEY) !== 'false';
+  return store.getItem(AUTOPLAY_KEY) === 'true';
 }
 
 export function saveAutoplay(play: boolean): void {
