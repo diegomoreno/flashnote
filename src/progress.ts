@@ -7,6 +7,7 @@ const RESULTS_KEY = 'flashnote.results';
 const PACE_KEY = 'flashnote.pace';
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
+const AUTOPLAY_KEY = 'flashnote.autoplay';
 
 export function loadWeights(): Weights {
   return load(WEIGHTS_KEY);
@@ -47,6 +48,15 @@ export function loadShowTab(): boolean {
 
 export function saveShowTab(show: boolean): void {
   localStorage.setItem(TAB_KEY, String(show));
+}
+
+/** On unless it was turned off. */
+export function loadAutoplay(): boolean {
+  return localStorage.getItem(AUTOPLAY_KEY) !== 'false';
+}
+
+export function saveAutoplay(play: boolean): void {
+  localStorage.setItem(AUTOPLAY_KEY, String(play));
 }
 
 function load<T>(key: string): Record<string, T> {

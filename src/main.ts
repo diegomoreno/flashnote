@@ -2,11 +2,13 @@ import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import {
+  loadAutoplay,
   loadPace,
   loadResults,
   loadSet,
   loadShowTab,
   loadWeights,
+  saveAutoplay,
   savePace,
   saveResults,
   saveSet,
@@ -14,6 +16,7 @@ import {
   saveWeights,
 } from './progress';
 import { accidentalChoices, choices, nextNote, updateResults, updateWeights } from './quiz';
+import { playNote } from './sound';
 import { addTime, isSlow } from './speed';
 import { drawNote } from './stave';
 import { drawTracker } from './tracker';
@@ -23,6 +26,9 @@ const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
 const setEl = document.querySelector<HTMLSelectElement>('#set')!;
 const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
+const soundEl = document.querySelector<HTMLDivElement>('#sound')!;
+const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
+const hearEl = document.querySelector<HTMLButtonElement>('#hear')!;
 const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
 const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
@@ -165,6 +171,7 @@ function answer(name: string): void {
   nameEl.className = isCorrect ? 'correct' : 'wrong';
   setTypedDisabled(true);
   finish(isCorrect);
+  if (autoplayEl.checked) playNote(toMidi(note));
   nextEl.focus();
 }
 
@@ -188,8 +195,8 @@ function finish(isCorrect: boolean): void {
   nextEl.hidden = false;
 }
 
-// Enter presses Next or Show answer. T shows or hides the tab. A letter picks that choice,
-// with Shift for its sharp or flat.
+// Enter presses Next or Show answer. T shows or hides the tab. H plays the note.
+// A letter picks that choice, with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
   if (e.target === setEl) return; // letters search the menu there
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -200,9 +207,10 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const key = e.key.toUpperCase();
-  if (key === 'T') {
-    e.preventDefault(); // T is never part of a note name, so keep it out of the text box
-    tabEl.click();
+  if (key === 'T' || key === 'H') {
+    e.preventDefault(); // never part of a note name, so keep them out of the text box
+    if (key === 'T') tabEl.click();
+    else if (!soundEl.hidden) hearEl.click();
     return;
   }
   for (const button of choicesEl.querySelectorAll('button')) {
@@ -222,6 +230,7 @@ modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value;
   mic.abort();
   listening = false;
+  soundEl.hidden = mode === 'mic'; // the microphone would hear it
   showCard();
   if (mode === 'mic') startMic();
 });
@@ -238,6 +247,13 @@ tabEl.addEventListener('change', () => {
   saveShowTab(tabEl.checked);
   drawCard();
 });
+
+autoplayEl.checked = loadAutoplay();
+autoplayEl.addEventListener('change', () => saveAutoplay(autoplayEl.checked));
+
+hearEl.addEventListener('click', () => playNote(toMidi(note)));
+// Keep the focus where it was, so Enter still presses Next afterward.
+hearEl.addEventListener('mousedown', (e) => e.preventDefault());
 
 resetEl.addEventListener('click', () => {
   if (!confirm("Clear the results for all notes? This can't be undone.")) return;
