@@ -153,3 +153,22 @@ test('says when the microphone is unplugged', async ({ page }) => {
   await page.evaluate('unplug()');
   await expect(feedback(page)).toContainText('Microphone disconnected.');
 });
+
+test('plays sound again after the browser suspends it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Original = AudioContext;
+    window.AudioContext = class extends Original {
+      constructor() {
+        super();
+        Object.assign(window, { audio: this });
+      }
+    };
+  });
+  await open(page);
+  await next(page).click();
+  await page.locator('#hear').click();
+  await page.evaluate('audio.suspend()');
+  expect(await page.evaluate('audio.state')).toBe('suspended');
+  await page.locator('#hear').click();
+  await expect.poll(() => page.evaluate('audio.state')).toBe('running');
+});
