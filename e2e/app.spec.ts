@@ -100,6 +100,14 @@ test("starts when the text font can't load", async ({ page }) => {
   await expect(page.locator('#stave svg')).toBeVisible();
 });
 
+test('has no unfinished controls while the script loads', async ({ page }) => {
+  await page.route('**/*.js', (route) => route.abort());
+  await page.goto('/');
+  await expect(next(page)).toBeHidden();
+  await expect(page.locator('#stop')).toBeHidden();
+  await expect(page.locator('#hear')).toBeDisabled();
+});
+
 test("doesn't check an empty answer when Enter starts Type It", async ({ page }) => {
   await open(page);
   await page.getByLabel('Type It').check();
