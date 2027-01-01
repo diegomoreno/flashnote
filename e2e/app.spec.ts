@@ -43,6 +43,12 @@ async function fakeMicrophone(page: Page): Promise<void> {
   });
 }
 
+test('names the instrument', async ({ page }) => {
+  await open(page);
+  await expect(page).toHaveTitle('Flashnote: Mandolin');
+  await expect(page.locator('header')).toContainText('Mandolin');
+});
+
 test('starts, answers and moves on with the keyboard', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Enter');
@@ -106,6 +112,16 @@ test('has no unfinished controls while the script loads', async ({ page }) => {
   await expect(next(page)).toBeHidden();
   await expect(page.locator('#stop')).toBeHidden();
   await expect(page.locator('#hear')).toBeDisabled();
+});
+
+test('keeps the app name in place once the script loads', async ({ page }) => {
+  const title = page.getByRole('heading', { name: 'Flashnote' });
+  await page.route('**/*.js', (route) => route.abort());
+  await page.goto('/');
+  const before = await title.boundingBox();
+  await page.unroute('**/*.js');
+  await open(page);
+  expect(await title.boundingBox()).toEqual(before);
 });
 
 test("doesn't check an empty answer when Enter starts Type It", async ({ page }) => {

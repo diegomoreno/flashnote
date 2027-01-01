@@ -4,6 +4,7 @@ import { fullName } from './note';
 
 // A guitar, to check that nothing depends on the mandolin's strings or range.
 const guitar = createInstrument(
+  'Guitar',
   [
     { name: 'high E', midi: 64 },
     { name: 'B', midi: 59 },

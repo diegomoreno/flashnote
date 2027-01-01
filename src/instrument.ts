@@ -20,6 +20,7 @@ export interface NoteSet {
 }
 
 export interface Instrument {
+  name: string;
   /** Highest first, like the lines of its tab. */
   strings: InstrumentString[];
   /** MIDI numbers of the lowest and highest notes. */
@@ -31,8 +32,8 @@ export interface Instrument {
   setGroups: Record<string, Record<string, NoteSet>>;
 }
 
-/** A fretted instrument, from its strings, highest first, and the last fret in first position. */
-export function createInstrument(strings: InstrumentString[], lastFret: number): Instrument {
+/** A fretted instrument, from its name, its strings, highest first, and the last fret in first position. */
+export function createInstrument(name: string, strings: InstrumentString[], lastFret: number): Instrument {
   const lowest = strings.at(-1)!.midi;
   const highest = strings[0].midi + lastFret;
 
@@ -57,6 +58,7 @@ export function createInstrument(strings: InstrumentString[], lastFret: number):
   }
 
   return {
+    name,
     strings,
     lowest,
     highest,
