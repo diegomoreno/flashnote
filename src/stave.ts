@@ -19,8 +19,10 @@ const LINE_SPACING = 10;
 const STAVE_HEIGHT = 112; // just fits Bb5 and G#3
 const TAB_HEIGHT = 41.25;
 const NOTE_X = 133.75; // the note's center
-const INK = '#14211b';
-const TAB_LINES = '#7e9187';
+// Colors from style.css, so the drawing follows the theme.
+const INK = 'var(--ink)';
+const TAB_LINES = 'var(--line)';
+const CARD = 'var(--surface)';
 const LINE_WIDTH = 0.8;
 const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 
@@ -34,7 +36,7 @@ export function drawNote(el: HTMLDivElement, note: Note, { key, tab }: { key?: s
   const renderer = new Renderer(el, Renderer.Backends.SVG);
   renderer.resize(WIDTH, height);
   const context = renderer.getContext();
-  context.setFillStyle(INK).setStrokeStyle(INK);
+  context.setFillStyle(INK).setStrokeStyle(INK).setBackgroundFillStyle(CARD);
 
   const options = { spacingBetweenLinesPx: LINE_SPACING, spaceAboveStaffLn: 0 };
   const stave = new Stave(MARGIN, 32.5, WIDTH - 2 * MARGIN, options).addClef('treble');

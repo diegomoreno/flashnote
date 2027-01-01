@@ -1,20 +1,21 @@
 @import '@fontsource-variable/bricolage-grotesque';
 
 :root {
-  --ground: #e6ede8;
-  --surface: white;
-  --muted: #cdd9d1;
-  --ink: #14211b;
-  --ink-soft: #43544b;
-  --ink-faint: #55665d;
-  --line: #7e9187;
-  --line-soft: #dce5df;
-  --line-disabled: #b4c3ba;
-  --green: #0b5e45;
-  --rust: #a33a08;
-  --rust-soft: #f8dfcf;
+  --ground: light-dark(#e6ede8, #0f1813);
+  --surface: light-dark(white, #1b2720);
+  --muted: light-dark(#cdd9d1, #2a3830);
+  --ink: light-dark(#14211b, #e8efea);
+  --ink-soft: light-dark(#43544b, #b3c2b9);
+  --ink-faint: light-dark(#55665d, #95a69c);
+  --line: light-dark(#7e9187, #6c8076);
+  --line-soft: light-dark(#dce5df, #2e3c34);
+  --line-disabled: light-dark(#b4c3ba, #3d4d44);
+  --green: light-dark(#0b5e45, #1a8063);
+  --rust: light-dark(#a33a08, #b5470f);
+  --rust-text: light-dark(#a33a08, #ff9d6e);
+  --rust-soft: light-dark(#f8dfcf, #46281a);
 
-  color-scheme: light;
+  color-scheme: light dark;
   background: var(--ground);
   color: var(--ink);
   font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
@@ -117,7 +118,7 @@ button:disabled,
 
 /* Leaves the header clear */
 #sets::backdrop {
-  background: linear-gradient(transparent 4.5rem, rgb(20 33 27 / 0.45) 4.5rem);
+  background: linear-gradient(transparent 4.5rem, light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6)) 4.5rem);
 }
 
 #sets form {
@@ -194,7 +195,7 @@ button:disabled,
 
 #modes label:has(:checked) {
   background: var(--ink);
-  color: white;
+  color: var(--surface);
 }
 
 /* Covers its label, so the whole segment is clickable and shows the focus ring. */
@@ -462,7 +463,7 @@ button.wrong:disabled,
 #next.primary {
   border: 0;
   background: var(--ink);
-  color: white;
+  color: var(--surface);
 }
 
 kbd,
@@ -586,7 +587,7 @@ kbd,
 }
 
 #tracker .has-misses {
-  color: var(--rust);
+  color: var(--rust-text);
   font-weight: 700;
 }
 
