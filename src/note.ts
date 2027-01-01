@@ -26,12 +26,6 @@ export function fullName(note: Note): string {
   return noteName(note) + note.octave;
 }
 
-/** Reads a typed name such as "f#" as "F#", or undefined if it isn't a note name. */
-export function parseName(text: string): string | undefined {
-  const match = /^([a-g])([#b]?)$/i.exec(text.trim());
-  return match ? match[1].toUpperCase() + match[2].toLowerCase() : undefined;
-}
-
 export const SHARP_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS['#'].includes(l) ? [l, `${l}#`] : [l]));
 const FLAT_NAMES = LETTERS.flatMap((l) => (ACCIDENTAL_LETTERS.b.includes(l) ? [`${l}b`, l] : [l]));
 

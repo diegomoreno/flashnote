@@ -117,16 +117,6 @@ test('hears wrong and right notes in Play It', async ({ page }) => {
   await expect(feedback(page)).toContainText('Listening');
 });
 
-test('checks a typed note', async ({ page }) => {
-  await open(page);
-  await page.getByLabel('Type It').check();
-  await next(page).click();
-  await page.keyboard.type('g');
-  await page.keyboard.press('Enter');
-  await expect(feedback(page)).toHaveClass(/correct|wrong/);
-  expect(await seen(page)).toBe(1);
-});
-
 test("starts when the text font can't load", async ({ page }) => {
   await page.route('**/*.woff2', (route) => route.abort());
   await open(page);
@@ -149,14 +139,6 @@ test('keeps the app name in place once the script loads', async ({ page }) => {
   await page.unroute('**/*.js');
   await open(page);
   expect(await title.boundingBox()).toEqual(before);
-});
-
-test("doesn't check an empty answer when Enter starts Type It", async ({ page }) => {
-  await open(page);
-  await page.getByLabel('Type It').check();
-  await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Note name')).toBeFocused();
-  await expect(feedback(page)).toHaveText('Which note is this?');
 });
 
 test('keeps the results of two open tabs', async ({ page, context }) => {
@@ -260,12 +242,9 @@ test('shows the answer in Play It with S', async ({ page }) => {
   await page.keyboard.press('s');
   await expect(feedback(page)).toContainText('Answer:');
   // Switching modes mid-practice swaps the controls.
-  await page.getByLabel('Type It').check();
-  await expect(page.locator('#typed')).toBeVisible();
-  await expect(page.locator('#autoplay-option')).toBeVisible();
   await page.getByLabel('Multiple Choice').check();
-  await expect(page.locator('#typed')).toBeHidden();
   await expect(page.locator('#choices button')).toHaveCount(4);
+  await expect(page.locator('#autoplay-option')).toBeVisible();
   await page.getByLabel('Play It').check();
   await expect(feedback(page)).toContainText('Listening');
 });

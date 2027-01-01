@@ -1,6 +1,6 @@
 # Flashnote
 
-Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you name it by multiple choice or typing, and the app shows where to play it.
+Flash cards for learning to read the treble clef on a mandolin. A note is drawn on the staff, you pick its name, and the app shows where to play it.
 
 Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, when you take a break. The note you were on isn't counted. Opening the settings or leaving the page stops it too.
 
@@ -10,11 +10,11 @@ Open the settings at the top to focus on a few notes: the open strings, one stri
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
-In Multiple Choice and Type It, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
+In Multiple Choice, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
-Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Multiple Choice, click a note or press its letter, with Shift for its sharp or Control for its flat. In Type It, press Enter to check. Enter also presses Start and Next. In Play It, press S to show the answer.
+Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Multiple Choice, click a note or press its letter, with Shift for its sharp or Control for its flat. Enter also presses Start and Next. In Play It, press S to show the answer.
 
 ## Develop
 

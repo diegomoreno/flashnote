@@ -20,12 +20,12 @@ Use the variable, never the raw value. Each one holds its light and dark value t
 | `--muted` | `#cdd9d1` | `#2e3033` | Segmented controls, microphone panel, closed table |
 | `--ink` | `#14211b` | `#f1f0ec` | Text, the staff, the selected segment, the Start and Next buttons |
 | `--ink-soft` | `#43544b` | `#bfc0bd` | The instrument name, subheadings, table headers, notes, key hints |
-| `--ink-faint` | `#55665d` | `#a0a29f` | Placeholders and disabled text |
+| `--ink-faint` | `#55665d` | `#a0a29f` | Disabled text |
 | `--line` | `#7e9187` | `#7f8280` | Borders of controls, the table header line, tab lines |
 | `--line-soft` | `#dce5df` | `#313336` | Dividers |
 | `--line-disabled` | `#b4c3ba` | `#46494c` | Borders of disabled controls |
 | `--off` | `#6b7d74` | `#7f8280` | Switches that are off |
-| `--green` | `#0b5e45` | `#0f8560` | Right answers, Check, switches that are on, the chosen practice set |
+| `--green` | `#0b5e45` | `#0f8560` | Right answers, switches that are on, the chosen practice set |
 | `--rust` | `#a33a08` | `#c4450f` | Missed answers and wrong notes, as a fill |
 | `--rust-text` | `#a33a08` | `#ffa583` | Rust as text |
 | `--rust-soft` | `#f8dfcf` | `#4a2119` | The microphone panel after a wrong note |
@@ -44,13 +44,12 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Text | Size | Weight |
 | --- | --- | --- |
 | Answer choices | 28px | 700 |
-| Typed note name | 26px | 700 |
 | App name | 24px | 700 |
 | Instrument name, under the app name | 15px | 400 |
 | Settings headings | 22px | 700 |
 | Your notes heading | 20px. On phones, 19px open and 16px closed | 700 |
 | Messages | 18px | 600, or 700 for results and in the microphone panel |
-| Start, Next, Show answer and Check | 18px | 700 |
+| Start, Next and Show answer | 18px | 700 |
 | Other buttons | 16px | 600 |
 | Switch labels | 16px | 500 |
 | Segments and settings subheadings | 15px | 600 |
@@ -88,13 +87,13 @@ Reuse these before you make a new one.
 | Segmented control | `.segments` | Two or three choices that are always visible |
 | Switch | `.switch` | A setting that applies right away |
 | Choice grid | `#sets` | Choosing one of many, in the settings |
-| Result | `.correct`, `.wrong` | Marks a message, choice or text box |
+| Result | `.correct`, `.wrong` | Marks a message or choice |
 | Microphone panel | `#feedback.mic`, with `.heard` or `.failed` | What the microphone is doing in Play It |
 | Key hint | `kbd` | The shortcut for a control. Hidden on touch screens and on screens up to 352px wide, except within a message |
 
 Build them on native elements, such as radio buttons, checkboxes, `<dialog>` and `<details>`. They bring keyboard and screen reader support with them.
 
-Keep the browser's focus ring. The note name box is the exception: its heavy border does that job.
+Keep the browser's focus ring.
 
 ## Icons
 
@@ -116,5 +115,5 @@ Line icons on a 24px grid, with a 2.4px stroke and round ends. Show them at 18 t
 - Use short, plain sentences: "Listening. Play the note."
 - Say what happened, then what to do: "Heard D5. Try again."
 - Be kind about mistakes: "Not quite.", never "Wrong!"
-- Use sentence case. The answer modes are names, so they keep their capitals: Multiple Choice, Type It, Play It.
+- Use sentence case. The answer modes are names, so they keep their capitals: Multiple Choice, Play It.
 - Name buttons for what they do: "Show answer", "Hear it".

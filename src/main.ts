@@ -1,7 +1,7 @@
 import { position } from './instrument';
 import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
+import { ACCIDENTAL_LETTERS, fullName, midiName, noteName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { choices, keyChoices, nextNote } from './quiz';
 import { createSettings } from './settings';
@@ -26,8 +26,6 @@ const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
 const autoplayOptionEl = document.querySelector<HTMLLabelElement>('#autoplay-option')!;
 const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
 const hearEl = document.querySelector<HTMLButtonElement>('#hear')!;
-const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
-const nameEl = document.querySelector<HTMLInputElement>('#name')!;
 const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
 const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const trackerEl = document.querySelector<HTMLDetailsElement>('#tracker')!;
@@ -60,7 +58,6 @@ interface AnswerMode {
 
 const MODES: Record<Mode, AnswerMode> = {
   choice: { ask: showChoices, missed: 'Not quite.', autoplay: true },
-  text: { ask: showTyped, missed: 'Not quite.', autoplay: true },
   // No autoplay, because the player has just played the note.
   mic: { ask: showPlayIt, begin: startListener, missed: 'Answer:', autoplay: false },
 };
@@ -105,7 +102,6 @@ function showCard(): void {
   nextEl.hidden = true;
   nextEl.blur(); // so Enter can't press it once it says Show answer
   choicesEl.replaceChildren();
-  typedEl.hidden = true;
   if (running) MODES[mode].ask();
   else showStart();
 }
@@ -159,21 +155,6 @@ function showChoices(): void {
   );
 }
 
-function showTyped(): void {
-  typedEl.hidden = false;
-  showFeedback(ASK);
-  nameEl.value = '';
-  nameEl.className = '';
-  setTypedDisabled(false);
-  nameEl.focus();
-}
-
-function setTypedDisabled(disabled: boolean): void {
-  for (const el of typedEl.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')) {
-    el.disabled = disabled;
-  }
-}
-
 function showPlayIt(): void {
   if (loadShowAnswer()) hintEl.textContent = `${fullName(note)}: ${position(instrument, note, settings.set.string)}`;
   showListener();
@@ -224,8 +205,6 @@ function answer(name: string): void {
     if (button.textContent === expected) button.className = 'correct';
     else if (button.textContent === name) button.className = 'wrong';
   }
-  nameEl.className = isCorrect ? 'correct' : 'wrong';
-  setTypedDisabled(true);
   finish(isCorrect);
   if (autoplayEl.checked) playSound();
   nextEl.focus();
@@ -263,10 +242,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
-    if (!handled && (answered || !running)) {
-      e.preventDefault(); // or it would also submit the newly focused text box
-      nextEl.click();
-    }
+    if (!handled && (answered || !running)) nextEl.click();
     return;
   }
   if (e.key === 'Escape') {
@@ -277,25 +253,14 @@ document.addEventListener('keydown', (e) => {
     if (running && !answered && !nextEl.hidden) nextEl.click();
     return;
   }
-  if (key === 'T' || key === 'H') {
-    e.preventDefault(); // keep shortcuts out of the text box
-    if (key === 'T') tabEl.click();
-    else hearEl.click();
-    return;
-  }
+  if (key === 'T') return tabEl.click();
+  if (key === 'H') return hearEl.click();
   pressChoice(e.shiftKey ? `${key}#` : key);
 });
 
 function pressChoice(name: string): void {
   [...choicesEl.querySelectorAll('button')].find((button) => button.textContent === name)?.click();
 }
-
-typedEl.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = parseName(nameEl.value);
-  if (name) answer(name);
-  else showFeedback('Type a letter from A to G, with # or b if needed.');
-});
 
 modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value as Mode;

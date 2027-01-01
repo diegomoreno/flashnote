@@ -1,18 +1,10 @@
 import { expect, test } from 'vitest';
-import { hzToMidi, midiName, midiToHz, parseName, toMidi } from './note';
+import { hzToMidi, midiName, midiToHz, toMidi } from './note';
 
 test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'A', accidental: '', octave: 4 })).toBe(69);
   expect(toMidi({ letter: 'C', accidental: '', octave: 4 })).toBe(60);
   expect(toMidi({ letter: 'G', accidental: '#', octave: 4 })).toBe(toMidi({ letter: 'A', accidental: 'b', octave: 4 }));
-});
-
-test('reads typed note names', () => {
-  expect(parseName('g')).toBe('G');
-  expect(parseName(' f# ')).toBe('F#');
-  expect(parseName('b')).toBe('B');
-  expect(parseName('BB')).toBe('Bb');
-  for (const text of ['', 'H', '#', 'G4']) expect(parseName(text)).toBeUndefined();
 });
 
 test('names MIDI numbers', () => {

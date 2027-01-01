@@ -369,17 +369,14 @@ button:disabled,
 .correct,
 .wrong,
 button.correct:disabled,
-button.wrong:disabled,
-#name.correct,
-#name.wrong {
+button.wrong:disabled {
   border: 0;
   background: var(--green);
   color: white;
 }
 
 .wrong,
-button.wrong:disabled,
-#name.wrong {
+button.wrong:disabled {
   background: var(--rust);
 }
 
@@ -459,49 +456,6 @@ button.wrong:disabled,
 #choices button::before {
   width: 1.5rem;
   height: 1.5rem;
-}
-
-#typed {
-  display: flex;
-  gap: 0.625rem;
-}
-
-#name,
-#typed button {
-  box-sizing: border-box;
-  height: 4rem;
-  border-radius: 1rem;
-  font-weight: 700;
-}
-
-#name {
-  flex: 1;
-  min-width: 0;
-  padding: 0 0.75rem;
-  font-size: 1.625rem;
-  text-align: center;
-}
-
-#name:enabled {
-  border: 2px solid var(--ink);
-  outline: 0;
-}
-
-#name::placeholder {
-  color: var(--ink-faint);
-  font-weight: 500;
-  opacity: 1;
-}
-
-#typed button {
-  padding: 0 1.375rem;
-  font-size: 1.125rem;
-}
-
-#typed button:enabled {
-  border: 0;
-  background: var(--green);
-  color: white;
 }
 
 #next {

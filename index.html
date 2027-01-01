@@ -71,7 +71,6 @@
         <!-- Without autocomplete="off", going back to the page can select a mode the app isn't in. -->
         <fieldset id="modes" class="segments" aria-label="Answer by">
           <label><input type="radio" name="mode" value="choice" autocomplete="off" checked /> Multiple Choice</label>
-          <label><input type="radio" name="mode" value="text" autocomplete="off" /> Type It</label>
           <label><input type="radio" name="mode" value="mic" autocomplete="off" /> Play It</label>
         </fieldset>
         <section id="card" aria-label="Card">
@@ -103,18 +102,6 @@
           <p id="hint"></p>
           <p id="feedback" role="status"></p>
           <div id="choices" role="group" aria-label="Which note is this?"></div>
-          <form id="typed" hidden>
-            <input
-              id="name"
-              aria-label="Note name"
-              placeholder="Note name"
-              maxlength="2"
-              autocomplete="off"
-              autocapitalize="characters"
-              spellcheck="false"
-            />
-            <button type="submit">Check</button>
-          </form>
           <button id="next" type="button" hidden></button>
           <div id="controls">
             <label id="autoplay-option" class="switch">
