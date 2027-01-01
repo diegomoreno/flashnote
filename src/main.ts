@@ -11,19 +11,23 @@ import {
   loadSet,
   loadShowAnswer,
   loadShowTab,
+  loadTheme,
   saveAutoplay,
   saveProgress,
   saveSet,
   saveShowTab,
+  saveTheme,
 } from './storage';
 import { drawTracker } from './tracker';
 
 const staveEl = document.querySelector<HTMLDivElement>('#stave')!;
 const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
-const practiceEl = document.querySelector<HTMLButtonElement>('#practice')!;
+const menuEl = document.querySelector<HTMLButtonElement>('#menu')!;
 const setEl = document.querySelector<HTMLSpanElement>('#set')!;
-const setsEl = document.querySelector<HTMLDialogElement>('#sets')!;
+const settingsEl = document.querySelector<HTMLDialogElement>('#settings')!;
+const setsEl = document.querySelector<HTMLFormElement>('#sets')!;
+const themeEl = document.querySelector<HTMLFieldSetElement>('#theme')!;
 const tabEl = document.querySelector<HTMLInputElement>('#tab')!;
 const autoplayOptionEl = document.querySelector<HTMLLabelElement>('#autoplay-option')!;
 const autoplayEl = document.querySelector<HTMLInputElement>('#autoplay')!;
@@ -99,6 +103,7 @@ function showFeedback(text: string, look: Look = '', details = ''): void {
 
 function showSet(): void {
   setEl.textContent = set;
+  menuEl.ariaLabel = `Settings: ${set}`;
   for (const button of setsEl.querySelectorAll('button')) {
     button.ariaPressed = String(button.value === set);
   }
@@ -116,7 +121,7 @@ function drawSets(): void {
       return button;
     });
     section.append(title, ...buttons);
-    setsEl.querySelector('form')!.append(section);
+    setsEl.append(section);
   }
 }
 
@@ -225,7 +230,7 @@ function finish(isCorrect: boolean): void {
 // appear just as you press Enter. T shows or hides the tab. H plays the note.
 // A letter picks that choice, with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
-  if (setsEl.open) return;
+  if (settingsEl.open) return;
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
@@ -267,18 +272,25 @@ modesEl.addEventListener('change', (e) => {
 
 drawSets();
 showSet();
-practiceEl.addEventListener('click', () => setsEl.showModal());
-setsEl.addEventListener('click', (e) => {
-  if (e.target === setsEl) setsEl.close(); // clicked outside the menu
+menuEl.addEventListener('click', () => settingsEl.showModal());
+settingsEl.addEventListener('click', (e) => {
+  if (e.target === settingsEl) settingsEl.close(); // clicked outside the menu
 });
-setsEl.addEventListener('close', () => {
-  const chosen = setsEl.returnValue;
+settingsEl.addEventListener('close', () => {
+  const chosen = settingsEl.returnValue;
   if (!chosen || chosen === set) return;
   set = chosen;
   saveSet(set);
   showSet();
-  practiceEl.blur(); // so Enter presses Next again
+  menuEl.blur(); // so Enter presses Next again
   showCard();
+});
+
+themeEl.querySelector<HTMLInputElement>(`[value='${loadTheme()}']`)!.checked = true;
+themeEl.addEventListener('change', (e) => {
+  const theme = (e.target as HTMLInputElement).value;
+  document.documentElement.dataset.theme = theme; // see style.css
+  saveTheme(theme);
 });
 
 tabEl.checked = loadShowTab();
