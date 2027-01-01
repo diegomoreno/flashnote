@@ -85,23 +85,30 @@ button:disabled {
 button.correct,
 button.wrong,
 #name.correct,
-#name.wrong {
+#name.wrong,
+#feedback.correct,
+#feedback.wrong {
   color: white;
   opacity: 1;
 }
 
 button.correct,
-#name.correct {
+#name.correct,
+#feedback.correct {
   background: #18794e;
 }
 
 button.wrong,
-#name.wrong {
+#name.wrong,
+#feedback.wrong {
   background: #c62a2f;
 }
 
 #feedback {
   min-height: 1.5em;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 1.125rem;
   text-align: center;
 }
 

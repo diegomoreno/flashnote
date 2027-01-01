@@ -30,7 +30,7 @@ function showCard(): void {
   answered = false;
   note = nextNote(NATURALS, note);
   drawNote(staveEl, note);
-  feedbackEl.textContent = '';
+  showFeedback('');
   nextEl.hidden = true;
   choicesEl.replaceChildren();
   typedEl.hidden = mode !== 'text';
@@ -39,8 +39,13 @@ function showCard(): void {
   else if (listening) showPlaying();
 }
 
+function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
+  feedbackEl.textContent = text;
+  feedbackEl.className = result;
+}
+
 function showChoices(): void {
-  feedbackEl.textContent = 'Click a note or press its letter.';
+  showFeedback('Click a note or press its letter.');
   choicesEl.replaceChildren(
     ...choices(note).map((name) => {
       const button = document.createElement('button');
@@ -68,7 +73,7 @@ function setTypedDisabled(disabled: boolean): void {
 async function startMic(): Promise<void> {
   mic = new AbortController();
   const { signal } = mic;
-  feedbackEl.textContent = 'Waiting for the microphone…';
+  showFeedback('Waiting for the microphone…');
   try {
     await listen(signal, hear);
     if (signal.aborted) return;
@@ -76,12 +81,12 @@ async function startMic(): Promise<void> {
     showPlaying();
   } catch (error) {
     console.error(error);
-    if (!signal.aborted) feedbackEl.textContent = micProblem(error);
+    if (!signal.aborted) showFeedback(micProblem(error));
   }
 }
 
 function showPlaying(): void {
-  feedbackEl.textContent = 'Listening. Play the note.';
+  showFeedback('Listening. Play the note.');
   nextEl.textContent = 'Show answer';
   nextEl.hidden = false;
 }
@@ -93,7 +98,7 @@ function hear(midi: number): void {
     finish(true);
     timer = setTimeout(showCard, NEXT_CARD_MS);
   } else {
-    feedbackEl.textContent = `Heard ${midiName(midi)}. Try again.`;
+    showFeedback(`Heard ${midiName(midi)}. Try again.`, 'wrong');
   }
 }
 
@@ -123,7 +128,8 @@ function finish(isCorrect: boolean): void {
   answered = true;
   total++;
   if (isCorrect) correct++;
-  feedbackEl.textContent = `${isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.'} ${noteName(note)}: ${position(note)}`;
+  const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
+  showFeedback(`${verdict} ${noteName(note)}: ${position(note)}`, isCorrect ? 'correct' : 'wrong');
   scoreEl.textContent = `${correct} / ${total}`;
   nextEl.textContent = 'Next';
   nextEl.hidden = false;
@@ -143,7 +149,7 @@ typedEl.addEventListener('submit', (e) => {
   e.preventDefault();
   const name = parseName(nameEl.value);
   if (name) answer(name);
-  else feedbackEl.textContent = 'Type a letter from A to G, with # or b if needed.';
+  else showFeedback('Type a letter from A to G, with # or b if needed.');
 });
 
 modesEl.addEventListener('change', (e) => {
