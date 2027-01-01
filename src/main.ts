@@ -9,6 +9,7 @@ const choicesEl = document.querySelector<HTMLDivElement>('#choices')!;
 const modesEl = document.querySelector<HTMLFieldSetElement>('#modes')!;
 const typedEl = document.querySelector<HTMLFormElement>('#typed')!;
 const nameEl = document.querySelector<HTMLInputElement>('#name')!;
+const hintEl = document.querySelector<HTMLParagraphElement>('#hint')!;
 const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const scoreEl = document.querySelector<HTMLParagraphElement>('#score')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
@@ -30,6 +31,7 @@ function showCard(): void {
   answered = false;
   note = nextNote(NATURALS, note);
   drawNote(staveEl, note);
+  hintEl.textContent = mode === 'mic' && showsAnswer() ? `${noteName(note)}${note.octave}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   choicesEl.replaceChildren();
@@ -37,6 +39,11 @@ function showCard(): void {
   if (mode === 'text') showTyped();
   else if (mode === 'choice') showChoices();
   else if (listening) showPlaying();
+}
+
+/** Testing aid, set from the browser console with `localStorage.showAnswer = true`. */
+function showsAnswer(): boolean {
+  return localStorage.getItem('showAnswer') === 'true';
 }
 
 function showFeedback(text: string, result: 'correct' | 'wrong' | '' = ''): void {
