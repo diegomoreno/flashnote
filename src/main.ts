@@ -2,16 +2,19 @@ import { ALL_NOTES, NOTE_SETS, place, position } from './mandolin';
 import { listen } from './mic';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import {
+  loadPace,
   loadResults,
   loadSet,
   loadShowTab,
   loadWeights,
+  savePace,
   saveResults,
   saveSet,
   saveShowTab,
   saveWeights,
 } from './progress';
 import { accidentalChoices, choices, nextNote, updateResults, updateWeights } from './quiz';
+import { addTime, isSlow } from './speed';
 import { drawNote } from './stave';
 import { drawTracker } from './tracker';
 
@@ -39,12 +42,15 @@ let timer = 0;
 let note: Note;
 let weights = loadWeights();
 let results = loadResults();
+let pace = loadPace();
 let wrongTries = 0;
+let shownAt = 0;
 
 function showCard(): void {
   clearTimeout(timer);
   answered = false;
   wrongTries = 0;
+  shownAt = performance.now();
   note = nextNote(NOTE_SETS[setEl.value], weights, note);
   drawCard();
   hintEl.textContent = mode === 'mic' && showsAnswer() ? `${fullName(note)}: ${position(note)}` : '';
@@ -112,6 +118,7 @@ async function startMic(): Promise<void> {
     await listen(signal, hear);
     if (signal.aborted) return;
     listening = true;
+    shownAt = performance.now(); // don't count the wait for permission
     showPlaying();
   } catch (error) {
     console.error(error);
@@ -161,9 +168,15 @@ function answer(name: string): void {
 /** Records the result and shows the answer. */
 function finish(isCorrect: boolean): void {
   answered = true;
-  weights = updateWeights(weights, note, isCorrect);
+  const seconds = (performance.now() - shownAt) / 1000;
+  const slow = isSlow(seconds, pace[mode]);
+  if (isCorrect) {
+    pace = { ...pace, [mode]: addTime(pace[mode], seconds) };
+    savePace(pace);
+  }
+  weights = updateWeights(weights, note, isCorrect ? (slow ? 'slow' : 'right') : 'missed');
   saveWeights(weights);
-  results = updateResults(results, note, isCorrect, wrongTries);
+  results = updateResults(results, note, isCorrect, wrongTries, seconds);
   saveResults(results);
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
@@ -227,6 +240,8 @@ resetEl.addEventListener('click', () => {
   if (!confirm("Clear the results for all notes? This can't be undone.")) return;
   results = {};
   weights = {};
+  pace = {};
+  savePace(pace);
   saveResults(results);
   saveWeights(weights);
   showTracker();

@@ -1,8 +1,10 @@
 import type { Results, Weights } from './quiz';
+import type { Pace } from './speed';
 
 // Prefixed because every GitHub Pages site of one user shares the same storage.
 const WEIGHTS_KEY = 'flashnote.weights';
 const RESULTS_KEY = 'flashnote.results';
+const PACE_KEY = 'flashnote.pace';
 const SET_KEY = 'flashnote.set';
 const TAB_KEY = 'flashnote.tab';
 
@@ -20,6 +22,14 @@ export function loadResults(): Results {
 
 export function saveResults(results: Results): void {
   save(RESULTS_KEY, results);
+}
+
+export function loadPace(): Pace {
+  return load(PACE_KEY);
+}
+
+export function savePace(pace: Pace): void {
+  save(PACE_KEY, pace);
 }
 
 /** The name of the chosen note set, if one was saved. */

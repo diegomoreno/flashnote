@@ -8,7 +8,7 @@ Use the Practice menu to focus on a few notes: the open strings, one string at a
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
-Notes you miss come up more often until you get them right three times. The table under the card tracks each note. Both are remembered in your browser until you press Reset.
+Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
 Covers first position, G3 to B5. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Next and Show answer.
 
@@ -40,6 +40,6 @@ delete localStorage.showAnswer // turn off
 4. Missed notes come up more often (done)
 5. Note sets (done)
 6. Sharps and flats (done)
-7. Speed: slow notes come up more often
+7. Speed: slow notes come up more often (done)
 8. Key signatures
 9. Hear the note
