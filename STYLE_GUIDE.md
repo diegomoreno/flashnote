@@ -11,7 +11,7 @@ How Flashnote looks and sounds, and what to reuse when you add to it. The values
 
 ## Color
 
-Use the variable, never the hex value. Each one holds its light and dark value together, in `light-dark()`.
+Use the variable, never the raw value. Each one holds its light and dark value together, in `light-dark()`.
 
 | Variable | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -29,6 +29,7 @@ Use the variable, never the hex value. Each one holds its light and dark value t
 | `--rust` | `#a33a08` | `#c4450f` | Missed answers and wrong notes, as a fill |
 | `--rust-text` | `#a33a08` | `#ffa583` | Rust as text |
 | `--rust-soft` | `#f8dfcf` | `#4a2119` | The microphone panel after a wrong note |
+| `--backdrop` | `rgb(20 33 27 / 0.45)` | `rgb(0 0 0 / 0.6)` | Behind the open settings |
 
 - On `--green` and `--rust`, text and icons are white in both themes.
 - On `--ink`, text is `--surface`, because the two swap between themes.
@@ -48,7 +49,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Instrument name, under the app name | 15px | 400 |
 | Settings headings | 22px | 700 |
 | Your notes heading | 20px. On phones, 19px open and 16px closed | 700 |
-| Messages | 18px | 600, or 700 once there's a result |
+| Messages | 18px | 600, or 700 for results and in the microphone panel |
 | Start, Next, Show answer and Check | 18px | 700 |
 | Other buttons | 16px | 600 |
 | Switch labels | 16px | 500 |
@@ -70,7 +71,7 @@ Write sizes in `rem`, so they follow the browser's text size. Numbers in tables 
 
 The content is at most 1080px wide.
 
-**Corners** get rounder as things get bigger: 12px for small buttons, 14px for segmented controls and result messages, 16px for large buttons, 20px for the card and panels, 24px for the settings.
+**Corners** get rounder as things get bigger: 12px for small buttons, 14px for segmented controls and result messages, 16px for large buttons and the closed Your notes panel, 20px for the card and panels, 24px for the settings.
 
 **Touch targets** are at least 44px tall. The main buttons are 56px or taller.
 

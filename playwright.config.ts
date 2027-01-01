@@ -7,6 +7,6 @@ export default defineConfig({
   fullyParallel: true,
   // The installed Chrome, so there's no browser to download.
   use: { baseURL: url, channel: 'chrome' },
-  // Tests the production build.
-  webServer: { command: 'npx vite build && npx vite preview --port 4173 --strictPort', url },
+  // Serves the existing build in dist/.
+  webServer: { command: 'npx vite preview --port 4173 --strictPort', url },
 });

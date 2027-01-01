@@ -33,11 +33,9 @@ export function detectMidi(instrument: Instrument, frame: Float32Array, sampleRa
  * Returns a function that takes successive frames and gives each pluck's note once, when it's steady.
  * Strings that are still ringing don't count again. Times are in ms.
  */
-export function createPluckDetector(instrument: Instrument): (
-  frame: Float32Array,
-  sampleRate: number,
-  time: number,
-) => number | undefined {
+export function createPluckDetector(
+  instrument: Instrument,
+): (frame: Float32Array, sampleRate: number, time: number) => number | undefined {
   const recent: { time: number; volume: number }[] = [];
   let waiting = false; // plucked, but the note isn't known yet
   let current: number | undefined;

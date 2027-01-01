@@ -1,0 +1,10 @@
+{
+  // Separate from the app, because Node's types change what setTimeout returns.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "checkJs": true
+  },
+  "include": ["."]
+}

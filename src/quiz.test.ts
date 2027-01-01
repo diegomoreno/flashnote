@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
-import { noteSets } from './instrument';
 import { mandolin } from './instruments/mandolin';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
+import { noteSets } from './sets';
 
 const SETS = noteSets(mandolin);
 const NATURALS = SETS['Natural notes'].notes;

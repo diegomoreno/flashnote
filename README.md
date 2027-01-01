@@ -10,7 +10,7 @@ Open the settings at the top to focus on a few notes: the open strings, one stri
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
-In Multiple Choice and Type It, the note plays after you answer. Press H to hear it at any time, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
+In Multiple Choice and Type It, the note plays after you answer, unless you turn off Play sound after answering. Press H to hear it while a card is showing, in any mode. Play It ignores the microphone while the note plays, so the app can't answer its own card.
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
@@ -18,12 +18,15 @@ Covers first position, G3 to B5. In Multiple Choice, click a note or press its l
 
 ## Develop
 
+You need Node 24, which CI uses, or 22.12 or later in the 22 series.
+
 ```sh
 npm install
 npm run dev           # start the app
 npm test              # run unit tests
 npm run test:browser  # test the app in Chrome, which has to be installed
 npm run build         # type-check and build to dist/
+npm run format        # format the code, which CI checks
 ```
 
 Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.
@@ -39,7 +42,7 @@ Some parts still assume a mandolin. Before you add another instrument, check:
 - **Progress** (`src/storage.ts`): results are saved by note name, so instruments would share them.
 - **Staff** (`src/stave.ts`): it's always a treble clef at true pitch, and low notes run into the tab. Guitar is written an octave higher than it sounds.
 - **Tab and positions** (`src/instrument.ts`): every instrument is expected to have frets, with its strings in order of pitch. Violin, piano and high-G ukulele don't fit.
-- **Practice sets** (`src/instrument.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
+- **Practice sets** (`src/sets.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
 - **Microphone** (`src/mic.ts`): it's tuned for a mandolin. Lower notes may need a larger `FRAME_SIZE`. The recording and replay tools are for mandolin too.
 - **Sound** (`src/sound.ts`): it imitates a mandolin's paired strings.
 

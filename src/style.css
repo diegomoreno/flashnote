@@ -15,6 +15,7 @@
   --rust: light-dark(#a33a08, #c4450f);
   --rust-text: light-dark(#a33a08, #ffa583);
   --rust-soft: light-dark(#f8dfcf, #4a2119);
+  --backdrop: light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6));
 
   color-scheme: light dark;
   background: var(--ground);
@@ -135,7 +136,7 @@ button:disabled,
 }
 
 #settings::backdrop {
-  background: light-dark(rgb(20 33 27 / 0.45), rgb(0 0 0 / 0.6));
+  background: var(--backdrop);
 }
 
 #settings > div,
@@ -164,7 +165,8 @@ button:disabled,
   gap: 0.5rem;
 }
 
-#sets section:last-child {
+/* A group of three fits on one row. */
+#sets section:has(button:nth-of-type(3):last-of-type) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -344,7 +346,7 @@ button:disabled,
   font-weight: 600;
 }
 
-#feedback[class] strong {
+#feedback:not([class='']) strong {
   font-weight: 700;
 }
 
@@ -511,7 +513,10 @@ kbd,
   padding: 0 0.375rem;
   border: 1px solid var(--line);
   border-radius: 0.3125rem;
-  font: 500 0.8125rem / 1.25rem 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font:
+    500 0.8125rem / 1.25rem 'Bricolage Grotesque Variable',
+    system-ui,
+    sans-serif;
   color: var(--ink-soft);
 }
 
@@ -523,7 +528,7 @@ kbd,
   }
 
   #next:not(.primary)::after {
-    content: 'S' / '';
+    content: attr(aria-keyshortcuts) / '';
     margin-left: 0.5rem;
   }
 

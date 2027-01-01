@@ -1,4 +1,4 @@
-import { fullName, LETTERS, SHARP_NAMES, type Letter, type Note } from './note';
+import { ACCIDENTAL_LETTERS, fullName, LETTERS, SHARP_NAMES, type Letter, type Note } from './note';
 import type { Weights } from './progress';
 
 function pick<T>(items: T[]): T {
@@ -20,20 +20,19 @@ export function choices(note: Note): string[] {
   return [0, 1, 2, 3].map((i) => letterAt(start + i));
 }
 
-const SHARP_LETTERS = 'CDFGA';
-const FLAT_LETTERS = 'DEGAB';
-
 /**
  * The note's letter and a neighbor, each with and without the accidental, e.g. F, F#, G, G#.
  * A lone sharp would give itself away.
  */
 export function accidentalChoices(note: Note): string[] {
   const signs = (['#', 'b'] as const).filter((sign) =>
-    note.accidental ? sign === note.accidental : lettersFor(sign).includes(note.letter),
+    note.accidental ? sign === note.accidental : ACCIDENTAL_LETTERS[sign].includes(note.letter),
   );
   const sign = pick(signs);
   const index = LETTERS.indexOf(note.letter);
-  const start = pick([index - 1, index].filter((i) => [i, i + 1].every((j) => lettersFor(sign).includes(letterAt(j)))));
+  const start = pick(
+    [index - 1, index].filter((i) => [i, i + 1].every((j) => ACCIDENTAL_LETTERS[sign].includes(letterAt(j)))),
+  );
   return [letterAt(start), letterAt(start + 1)].flatMap((letter) =>
     sign === '#' ? [letter, letter + sign] : [letter + sign, letter],
   );
@@ -45,12 +44,8 @@ export function accidentalChoices(note: Note): string[] {
  */
 export function keyChoices(note: Note): string[] {
   const index = SHARP_NAMES.indexOf(note.letter);
-  const start = index - pick(SHARP_LETTERS.includes(note.letter) ? [0, 1, 2] : [0, 1, 2, 3]);
+  const start = index - pick(ACCIDENTAL_LETTERS['#'].includes(note.letter) ? [0, 1, 2] : [0, 1, 2, 3]);
   return [0, 1, 2, 3].map((i) => SHARP_NAMES[(start + i + SHARP_NAMES.length) % SHARP_NAMES.length]);
-}
-
-function lettersFor(sign: '#' | 'b'): string {
-  return sign === '#' ? SHARP_LETTERS : FLAT_LETTERS;
 }
 
 function letterAt(index: number): Letter {

@@ -4,9 +4,7 @@ import { hzToMidi, midiName, midiToHz, parseName, toMidi } from './note';
 test('converts notes to MIDI numbers', () => {
   expect(toMidi({ letter: 'A', accidental: '', octave: 4 })).toBe(69);
   expect(toMidi({ letter: 'C', accidental: '', octave: 4 })).toBe(60);
-  expect(toMidi({ letter: 'G', accidental: '#', octave: 4 })).toBe(
-    toMidi({ letter: 'A', accidental: 'b', octave: 4 }),
-  );
+  expect(toMidi({ letter: 'G', accidental: '#', octave: 4 })).toBe(toMidi({ letter: 'A', accidental: 'b', octave: 4 }));
 });
 
 test('reads typed note names', () => {
@@ -22,6 +20,9 @@ test('names MIDI numbers', () => {
   expect(midiName(66)).toBe('F#4');
   expect(midiName(66, true)).toBe('Gb4');
   expect(midiName(83)).toBe('B5');
+  const octave = [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71];
+  expect(octave.map((midi) => midiName(midi)).join(' ')).toBe('C4 C#4 D4 D#4 E4 F4 F#4 G4 G#4 A4 A#4 B4');
+  expect(octave.map((midi) => midiName(midi, true)).join(' ')).toBe('C4 Db4 D4 Eb4 E4 F4 Gb4 G4 Ab4 A4 Bb4 B4');
 });
 
 test('converts MIDI numbers to pitches and back', () => {

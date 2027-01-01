@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
 import { mandolin } from './instruments/mandolin';
 import { NO_PROGRESS, recordAnswer, updateWeights, type Answer } from './progress';
+import { noteSets } from './sets';
 
-const [g, a] = mandolin.setGroups['All strings']['Natural notes'].notes;
+const [g, a] = noteSets(mandolin)['Natural notes'].notes;
 
 test('three right answers bring a missed note back to normal', () => {
   const note = g;

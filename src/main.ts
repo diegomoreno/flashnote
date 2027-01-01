@@ -46,6 +46,23 @@ const instrument = mandolin;
 instrumentEl.textContent = instrument.name;
 document.title += `: ${instrument.name}`;
 
+interface AnswerMode {
+  /** Shows the answer controls. */
+  ask: () => void;
+  /** Runs when practice starts in or switches to this mode. */
+  begin?: () => void;
+  /** Message for a missed note. */
+  missed: string;
+  autoplay: boolean;
+}
+
+const MODES: Record<Mode, AnswerMode> = {
+  choice: { ask: showChoices, missed: 'Not quite.', autoplay: true },
+  text: { ask: showTyped, missed: 'Not quite.', autoplay: true },
+  // No autoplay, because the player has just played the note.
+  mic: { ask: showPlayIt, begin: startListener, missed: 'Answer:', autoplay: false },
+};
+
 let mode: Mode = 'choice';
 let running = false;
 let answered = false;
@@ -61,7 +78,7 @@ const settings = createSettings(instrument, () => running && stop(), showCard);
 function start(): void {
   running = true;
   showCard();
-  if (mode === 'mic') startListener();
+  MODES[mode].begin?.();
 }
 
 /** Discards the card, so a break doesn't count as a slow answer. */
@@ -81,16 +98,14 @@ function showCard(): void {
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
-  hintEl.textContent = running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(instrument, note)}` : '';
+  hintEl.textContent = '';
   showFeedback('');
   nextEl.hidden = true;
   nextEl.blur(); // so Enter can't press it once it says Show answer
   choicesEl.replaceChildren();
-  typedEl.hidden = !running || mode !== 'text';
-  if (!running) showStart();
-  else if (mode === 'text') showTyped();
-  else if (mode === 'choice') showChoices();
-  else showListener();
+  typedEl.hidden = true;
+  if (running) MODES[mode].ask();
+  else showStart();
 }
 
 function drawCard(): void {
@@ -145,6 +160,7 @@ function showChoices(): void {
 }
 
 function showTyped(): void {
+  typedEl.hidden = false;
   showFeedback(ASK);
   nameEl.value = '';
   nameEl.className = '';
@@ -156,6 +172,11 @@ function setTypedDisabled(disabled: boolean): void {
   for (const el of typedEl.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button')) {
     el.disabled = disabled;
   }
+}
+
+function showPlayIt(): void {
+  if (loadShowAnswer()) hintEl.textContent = `${fullName(note)}: ${position(instrument, note)}`;
+  showListener();
 }
 
 async function startListener(): Promise<void> {
@@ -217,7 +238,7 @@ function finish(isCorrect: boolean): void {
   // Reloaded so that two open tabs don't overwrite each other's results.
   saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
-  const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
+  const verdict = isCorrect ? 'Correct!' : MODES[mode].missed;
   showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(instrument, note)}`);
   showNext('Next', 'Enter');
 }
@@ -240,7 +261,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   const key = e.key.toUpperCase();
-  if (key === 'S' && mode === 'mic') {
+  if (key === 'S') {
     if (running && !answered && !nextEl.hidden) nextEl.click();
     return;
   }
@@ -266,9 +287,9 @@ typedEl.addEventListener('submit', (e) => {
 modesEl.addEventListener('change', (e) => {
   mode = (e.target as HTMLInputElement).value as Mode;
   listener.stop();
-  autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
+  autoplayOptionEl.hidden = !MODES[mode].autoplay;
   showCard();
-  if (running && mode === 'mic') startListener();
+  if (running) MODES[mode].begin?.();
 });
 
 tabEl.checked = loadShowTab();
@@ -306,5 +327,7 @@ isWide.addEventListener('change', () => (trackerEl.open = isWide.matches));
 showTracker();
 
 // VexFlow measures text as it draws, so load its fonts first. If one fails, its fallback is used.
-await Promise.allSettled(['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)));
+await Promise.allSettled(
+  ['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)),
+);
 showCard();

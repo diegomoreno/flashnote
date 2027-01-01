@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && tsc -p tools && vite build",
     "preview": "vite preview",
     "test": "vitest run --dir src",
-    "test:browser": "playwright test",
+    "test:browser": "vite build && playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "replay": "node tools/replay.js"
   },
   "dependencies": {
@@ -17,6 +19,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
