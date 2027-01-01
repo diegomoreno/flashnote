@@ -172,3 +172,14 @@ test('plays sound again after the browser suspends it', async ({ page }) => {
   await page.locator('#hear').click();
   await expect.poll(() => page.evaluate('audio.state')).toBe('running');
 });
+
+for (const progress of ['{}', 'not JSON']) {
+  test(`starts with unusable saved data: ${progress}`, async ({ page }) => {
+    await page.addInitScript((saved) => {
+      localStorage.setItem('flashnote.theme', 'unknown');
+      localStorage.setItem('flashnote.progress', saved);
+    }, progress);
+    await open(page);
+    await expect(page.locator('#theme [value=system]')).toBeChecked();
+  });
+}
