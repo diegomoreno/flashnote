@@ -55,6 +55,7 @@ test('draws the sharps of a key in place of the accidental', () => {
 test('shows the fret on the tab', () => {
   const frets = (svg: string) => [...svg.matchAll(/>(\d+)<\/text>/g)].map((match) => match[1]);
   expect(frets(staveSvg(mandolin, note('B', '', 4), { tab: true }))).toEqual(['2']);
+  expect(frets(staveSvg(mandolin, note('D', '', 4), { string: 'G', tab: true }))).toEqual(['7']);
   expect(frets(staveSvg(mandolin, note('B', '', 4), { tab: false }))).toEqual([]);
   expect(frets(staveSvg(mandolin, undefined, { tab: true }))).toEqual([]);
 });

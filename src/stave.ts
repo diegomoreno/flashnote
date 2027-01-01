@@ -32,6 +32,13 @@ const SHARP_NOTES: Pick<Note, 'letter' | 'octave'>[] = [
 /** A major key. */
 export type Key = keyof typeof KEY_SHARPS;
 
+interface StaveOptions {
+  key?: Key;
+  /** The string to show on the tab. */
+  string?: string;
+  tab: boolean;
+}
+
 /** Accidentals don't move the note. */
 export function staffY({ letter, octave }: Pick<Note, 'letter' | 'octave'>): number {
   const stepsBelowTopLine = 7 * (5 - octave) + LETTERS.indexOf('F') - LETTERS.indexOf(letter);
@@ -51,16 +58,12 @@ export function drawNote(
   el: HTMLDivElement,
   instrument: Instrument,
   note: Note | undefined,
-  options: { key?: Key; tab: boolean },
+  options: StaveOptions,
 ): void {
   el.innerHTML = staveSvg(instrument, note, options);
 }
 
-export function staveSvg(
-  instrument: Instrument,
-  note: Note | undefined,
-  { key, tab }: { key?: Key; tab: boolean },
-): string {
+export function staveSvg(instrument: Instrument, note: Note | undefined, { key, string, tab }: StaveOptions): string {
   const numLines = instrument.strings.length;
   const height = STAVE_HEIGHT + (tab ? TAB_MARGIN + (numLines - 1) * LINE_SPACING : 0);
   const staffLines = [0, 1, 2, 3, 4].map((i) => TOP_LINE + i * LINE_SPACING);
@@ -90,7 +93,7 @@ export function staveSvg(
     parts.push(lines(tabLines, MARGIN, WIDTH - MARGIN, TAB_LINES));
     [...'TAB'].forEach((letter, i) => parts.push(text(letter, 16.25, middle + (i - 1) * LINE_SPACING + 3.75, 10.6)));
     if (note) {
-      const { line, fret } = place(instrument, note);
+      const { line, fret } = place(instrument, note, string);
       const y = tabLines[line - 1];
       // Hides the line behind the number.
       parts.push(`<rect x="${NOTE_X - 6}" y="${y - 6}" width="12" height="12" fill="${CARD}"/>`);

@@ -23,8 +23,8 @@ test('works out the range and sets from the strings', () => {
   expect(fullName(guitar.notes[0])).toBe('E2');
   expect(fullName(guitar.notes.at(-1)!)).toBe('G4');
   expect(names('Open strings')).toBe('E2 A2 D3 G3 B3 E4');
-  expect(names('low E string')).toBe('E2 F2 G2');
-  expect(names('high E string')).toBe('E4 F4 G4');
+  expect(names('low E string')).toBe('E2 F2 F#2 Gb2 G2');
+  expect(names('high E string')).toBe('E4 F4 F#4 Gb4 G4');
 });
 
 test('finds places on any number of strings', () => {

@@ -1,24 +1,26 @@
-import { place, type Instrument } from './instrument';
-import type { Note } from './note';
+import { place, type Instrument, type InstrumentString } from './instrument';
+import { toMidi, type Note } from './note';
 import type { Key } from './stave';
 
 export interface NoteSet {
   notes: Note[];
   /** Major key signature to draw in place of accidentals. */
   key?: Key;
+  /** The string to play the notes on. */
+  string?: string;
 }
 
 /** By heading, then name. */
 export function setGroups(instrument: Instrument): Record<string, Record<string, NoteSet>> {
-  const { notes, strings } = instrument;
+  const { notes, strings, lastFret } = instrument;
   const naturals = withAccidental('');
 
   function withAccidental(accidental: Note['accidental']): Note[] {
     return notes.filter((note) => note.accidental === accidental);
   }
 
-  function onString(stringName: string): NoteSet {
-    return { notes: naturals.filter((note) => place(instrument, note).string === stringName) };
+  function onString({ name, midi }: InstrumentString): NoteSet {
+    return { string: name, notes: notes.filter((note) => toMidi(note) >= midi && toMidi(note) <= midi + lastFret) };
   }
 
   function inKey(key: Key, sharpLetters: string): NoteSet {
@@ -33,7 +35,7 @@ export function setGroups(instrument: Instrument): Record<string, Record<string,
       Flats: { notes: withAccidental('b') },
     },
     Strings: {
-      ...Object.fromEntries(strings.map((string) => [`${string.name} string`, onString(string.name)]).reverse()),
+      ...Object.fromEntries(strings.map((string) => [`${string.name} string`, onString(string)]).reverse()),
       'Open strings': { notes: naturals.filter((note) => place(instrument, note).fret === 0) },
     },
     Keys: {

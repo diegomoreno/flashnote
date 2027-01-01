@@ -6,7 +6,7 @@ Press Start, or Enter, to begin. Each answer is timed, so press Stop, or Esc, wh
 
 Choose Play It to answer on your mandolin. The right note moves to the next card by itself; wrong notes don't count against you, but showing the answer does.
 
-Open the settings at the top to focus on a few notes: the open strings, one string at a time, sharps and flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff. The theme follows your system unless you choose Light or Dark there too.
+Open the settings at the top to focus on a few notes: the open strings, one string at a time with its sharps and flats, all the sharps or flats, or the keys of G, D and A. In a key, the sharps are only shown at the start of the staff. The theme follows your system unless you choose Light or Dark there too.
 
 Turn on Show tab, or press T, to see each note's string and fret under the staff. In Play It, that gives the answer away.
 
@@ -14,7 +14,7 @@ In Multiple Choice and Type It, the note plays after you answer, unless you turn
 
 Notes you miss come up more often until you get them right three times. So do notes that take you much longer than usual. The table under the card tracks each note. All of this is remembered in your browser until you press Reset.
 
-Covers first position, G3 to B5. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Start and Next. In Play It, press S to show the answer.
+Covers first position, G3 to B5. A note that fits on several strings is shown at its lowest fret, unless you're practicing one string. In Multiple Choice, click a note or press its letter, with Shift for its sharp or flat. In Type It, press Enter to check. Enter also presses Start and Next. In Play It, press S to show the answer.
 
 ## Develop
 
@@ -35,7 +35,7 @@ Before you change how the app looks, read the [style guide](STYLE_GUIDE.md).
 
 ### Add an instrument
 
-Mandolin is the only instrument so far. Each one is described by its name, its strings and the last fret in first position, as in `src/instruments/mandolin.ts`. `src/main.ts` chooses which one the app uses.
+Mandolin is the only instrument so far. Each one is described by its name, its strings and the last fret to practice, as in `src/instruments/mandolin.ts`. `src/main.ts` chooses which one the app uses.
 
 Some parts still assume a mandolin. Before you add another instrument, check:
 

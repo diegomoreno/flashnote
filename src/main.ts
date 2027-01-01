@@ -109,7 +109,8 @@ function showCard(): void {
 }
 
 function drawCard(): void {
-  drawNote(staveEl, instrument, running ? note : undefined, { key: settings.set.key, tab: tabEl.checked });
+  const { key, string } = settings.set;
+  drawNote(staveEl, instrument, running ? note : undefined, { key, string, tab: tabEl.checked });
   staveEl.ariaLabel = running ? 'A note on the treble clef' : 'An empty treble clef staff';
 }
 
@@ -175,7 +176,7 @@ function setTypedDisabled(disabled: boolean): void {
 }
 
 function showPlayIt(): void {
-  if (loadShowAnswer()) hintEl.textContent = `${fullName(note)}: ${position(instrument, note)}`;
+  if (loadShowAnswer()) hintEl.textContent = `${fullName(note)}: ${position(instrument, note, settings.set.string)}`;
   showListener();
 }
 
@@ -239,7 +240,11 @@ function finish(isCorrect: boolean): void {
   saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : MODES[mode].missed;
-  showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(instrument, note)}`);
+  showFeedback(
+    verdict,
+    isCorrect ? 'correct' : 'wrong',
+    `${noteName(note)}: ${position(instrument, note, settings.set.string)}`,
+  );
   showNext('Next', 'Enter');
 }
 
