@@ -60,6 +60,15 @@ test('starts, answers and moves on with the keyboard', async ({ page }) => {
   await expect(page.locator('#choices button:enabled')).toHaveCount(4);
 });
 
+test('makes messages bold only once there is a result', async ({ page }) => {
+  await open(page);
+  const message = feedback(page).locator('strong');
+  await expect(message).toHaveCSS('font-weight', '600');
+  await next(page).click();
+  await page.locator('#choices button').first().click();
+  await expect(message).toHaveCSS('font-weight', '700');
+});
+
 test('stops without counting the card', async ({ page }) => {
   await open(page);
   await next(page).click();
