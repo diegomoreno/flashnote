@@ -54,21 +54,30 @@ export interface NoteSet {
   key?: string;
 }
 
-/** Groups of notes to practice, by name. */
-export const NOTE_SETS: Record<string, NoteSet> = {
-  'Natural notes': { notes: NATURALS },
-  'Open strings': { notes: NATURALS.filter((note) => place(note).fret === 0) },
-  'G string': onString('G'),
-  'D string': onString('D'),
-  'A string': onString('A'),
-  'E string': onString('E'),
-  Sharps: { notes: SHARPS },
-  Flats: { notes: FLATS },
-  Everything: { notes: ALL_NOTES },
-  'Key of G': inKey('G', 'F'),
-  'Key of D': inKey('D', 'FC'),
-  'Key of A': inKey('A', 'FCG'),
+/** Sets of notes to practice, by heading and name. */
+export const SET_GROUPS: Record<string, Record<string, NoteSet>> = {
+  'All strings': {
+    'Natural notes': { notes: NATURALS },
+    Everything: { notes: ALL_NOTES },
+    Sharps: { notes: SHARPS },
+    Flats: { notes: FLATS },
+  },
+  Strings: {
+    'G string': onString('G'),
+    'D string': onString('D'),
+    'A string': onString('A'),
+    'E string': onString('E'),
+    'Open strings': { notes: NATURALS.filter((note) => place(note).fret === 0) },
+  },
+  Keys: {
+    'Key of G': inKey('G', 'F'),
+    'Key of D': inKey('D', 'FC'),
+    'Key of A': inKey('A', 'FCG'),
+  },
 };
+
+/** Every set of notes to practice, by name. */
+export const NOTE_SETS: Record<string, NoteSet> = Object.assign({}, ...Object.values(SET_GROUPS));
 
 function onString(name: string): NoteSet {
   return { notes: NATURALS.filter((note) => place(note).string === name) };
