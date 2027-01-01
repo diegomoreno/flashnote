@@ -1,18 +1,28 @@
 import {
   Accidental,
+  BarlineType,
   Formatter,
   Renderer,
   Stave,
   StaveNote,
-  TabNote,
   TabStave,
+  Voice,
+  VoiceMode,
 } from 'vexflow/bravura';
 import type { Place } from './mandolin';
 import type { Note } from './note';
 
-const WIDTH = 220;
-const STAVE_HEIGHT = 160;
-const TAB_HEIGHT = 80;
+// In VexFlow's units, where staff lines are 10 apart.
+const WIDTH = 212.5;
+const MARGIN = 3.75;
+const LINE_SPACING = 10;
+const STAVE_HEIGHT = 112; // just fits Bb5 and G#3
+const TAB_HEIGHT = 41.25;
+const NOTE_X = 133.75; // the note's center
+const INK = '#14211b';
+const TAB_LINES = '#7e9187';
+const LINE_WIDTH = 0.8;
+const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 
 /**
  * Draws a note on the treble clef. With a major key, its signature stands in for the note's
@@ -24,25 +34,47 @@ export function drawNote(el: HTMLDivElement, note: Note, { key, tab }: { key?: s
   const renderer = new Renderer(el, Renderer.Backends.SVG);
   renderer.resize(WIDTH, height);
   const context = renderer.getContext();
+  context.setFillStyle(INK).setStrokeStyle(INK);
 
-  const stave = new Stave(10, 20, WIDTH - 20).addClef('treble');
+  const options = { spacingBetweenLinesPx: LINE_SPACING, spaceAboveStaffLn: 0 };
+  const stave = new Stave(MARGIN, 32.5, WIDTH - 2 * MARGIN, options).addClef('treble');
   if (key) stave.addKeySignature(key);
-  stave.setNoteStartX(WIDTH / 2);
-  stave.setContext(context).draw();
+  drawStave(stave, INK);
 
   const staveNote = new StaveNote({
     keys: [`${note.letter}${note.accidental}/${note.octave}`],
     duration: 'w',
   });
+  staveNote.setLedgerLineStyle({ strokeStyle: INK, lineWidth: LINE_WIDTH });
   if (note.accidental && !key) staveNote.addModifier(new Accidental(note.accidental));
-  Formatter.FormatAndDraw(context, stave, [staveNote]);
+  const voice = new Voice().setMode(VoiceMode.SOFT).addTickable(staveNote);
+  new Formatter().joinVoices([voice]).format([voice]);
+  staveNote.setStave(stave);
+  // Keep the note in the same place, with or without an accidental.
+  const center = (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2;
+  const tick = staveNote.checkTickContext();
+  tick.setX(tick.getX() + NOTE_X - center);
+  voice.draw(context, stave);
 
   if (tab) {
-    const tabStave = new TabStave(10, STAVE_HEIGHT - 40, WIDTH - 20, { numLines: 4 }).addClef('tab');
-    tabStave.setNoteStartX(WIDTH / 2);
-    tabStave.setContext(context).draw();
-    const tabNote = new TabNote({ positions: [{ str: tab.line, fret: tab.fret }], duration: 'w' });
-    Formatter.FormatAndDraw(context, tabStave, [tabNote]);
+    const tabStave = new TabStave(MARGIN, STAVE_HEIGHT + 5.6, WIDTH - 2 * MARGIN, { ...options, numLines: 4 });
+    drawStave(tabStave, TAB_LINES);
+    [...'TAB'].forEach((letter, i) => drawText(letter, 16.25, tabStave.getYForLine(i) + 8.75, 10.6));
+    const y = tabStave.getYForLine(tab.line - 1);
+    context.clearRect(NOTE_X - 6, y - 6, 12, 12); // hides the line behind the number
+    drawText(String(tab.fret), NOTE_X, y + 4, 11.9);
+  }
+
+  function drawStave(stave: Stave, strokeStyle: string): void {
+    stave.setBegBarType(BarlineType.NONE).setEndBarType(BarlineType.NONE);
+    stave.setStyle({ strokeStyle, lineWidth: LINE_WIDTH });
+    stave.setContext(context).drawWithStyle();
+  }
+
+  /** Draws text centered on x. */
+  function drawText(text: string, x: number, y: number, size: number): void {
+    context.setFont(TAB_FONT, `${size}px`, 'bold');
+    context.fillText(text, x - context.measureText(text).width / 2, y);
   }
 
   // Drop VexFlow's fixed size so CSS can scale the drawing.

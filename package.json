@@ -10,6 +10,7 @@
     "replay": "node scripts/replay.js"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
     "pitchy": "^4.1.0",
     "vexflow": "^5.12.0"
   },
