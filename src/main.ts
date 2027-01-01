@@ -1,5 +1,6 @@
+import { position } from './instrument';
+import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
-import { ALL_NOTES, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
@@ -40,6 +41,8 @@ const ASK = 'Which note is this?';
 const hasKeyboard = matchMedia('(any-pointer: fine)'); // as in style.css
 const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 
+const instrument = mandolin;
+
 let mode: Mode = 'choice';
 let running = false;
 let answered = false;
@@ -48,9 +51,9 @@ let note: Note;
 let wrongTries = 0;
 let shownAt = 0;
 
-const listener = createListener(hear, showListener);
+const listener = createListener(instrument, hear, showListener);
 // Opening the settings stops practice, because the card is out of reach behind them.
-const settings = createSettings(() => running && stop(), showCard);
+const settings = createSettings(instrument, () => running && stop(), showCard);
 
 function start(): void {
   running = true;
@@ -75,7 +78,7 @@ function showCard(): void {
   drawCard();
   hearEl.disabled = !running;
   stopEl.hidden = !running;
-  hintEl.textContent = running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
+  hintEl.textContent = running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(instrument, note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   nextEl.blur(); // so Enter can't press it once it says Show answer
@@ -88,7 +91,7 @@ function showCard(): void {
 }
 
 function drawCard(): void {
-  drawNote(staveEl, running ? note : undefined, { key: settings.set.key, tab: tabEl.checked });
+  drawNote(staveEl, instrument, running ? note : undefined, { key: settings.set.key, tab: tabEl.checked });
   staveEl.ariaLabel = running ? 'A note on the treble clef' : 'An empty treble clef staff';
 }
 
@@ -108,7 +111,7 @@ function showNext(text: string, key: 'Enter' | 'S'): void {
 function showTracker(): void {
   const { results } = loadProgress();
   trackerEl.hidden = Object.keys(results).length === 0;
-  drawTracker(trackerEl.querySelector('tbody')!, ALL_NOTES, results);
+  drawTracker(trackerEl.querySelector('tbody')!, instrument.notes, results);
 }
 
 type Look = '' | 'correct' | 'wrong' | 'mic' | 'mic heard' | 'mic failed';
@@ -216,7 +219,7 @@ function finish(isCorrect: boolean): void {
   saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
-  showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(note)}`);
+  showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(instrument, note)}`);
   showNext('Next', 'Enter');
 }
 

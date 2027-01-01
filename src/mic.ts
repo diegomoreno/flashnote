@@ -1,5 +1,5 @@
 import { PitchDetector } from 'pitchy';
-import { HIGHEST, LOWEST } from './mandolin';
+import type { Instrument } from './instrument';
 import { hzToMidi } from './note';
 
 // Samples per reading: about 9 cycles of the mandolin's lowest note, G3, at 48 kHz.
@@ -20,20 +20,20 @@ const detector = PitchDetector.forFloat32Array(FRAME_SIZE);
 detector.minVolumeAbsolute = MIN_VOLUME;
 detector.clarityThreshold = OCTAVE_STRICTNESS;
 
-/** The mandolin note in one frame of audio as a MIDI number, or undefined if none is clear. */
-export function detectMidi(frame: Float32Array, sampleRate: number): number | undefined {
+/** The instrument's note in one frame of audio as a MIDI number, or undefined if none is clear. */
+export function detectMidi(instrument: Instrument, frame: Float32Array, sampleRate: number): number | undefined {
   const [hz, clarity] = detector.findPitch(frame, sampleRate);
   if (clarity < MIN_CLARITY) return undefined;
   const midi = hzToMidi(hz);
   // Room rumble and several strings ringing together read as very low notes.
-  return midi >= LOWEST && midi <= HIGHEST ? midi : undefined;
+  return midi >= instrument.lowest && midi <= instrument.highest ? midi : undefined;
 }
 
 /**
  * Returns a function that takes each frame of audio in turn and gives the note of each pluck once,
  * as soon as it's steady. Strings that are still ringing don't count again. Times are in ms.
  */
-export function createPluckDetector(): (
+export function createPluckDetector(instrument: Instrument): (
   frame: Float32Array,
   sampleRate: number,
   time: number,
@@ -49,7 +49,7 @@ export function createPluckDetector(): (
     while (recent[0].time < time - PLUCK_WINDOW_MS) recent.shift();
     const plucked = volume >= MIN_PLUCK_VOLUME && volume >= PLUCK_RISE * recent[0].volume;
 
-    const midi = detectMidi(frame, sampleRate);
+    const midi = detectMidi(instrument, frame, sampleRate);
     if (plucked) waiting = true;
     if (plucked || midi !== current) {
       current = midi;
@@ -72,7 +72,12 @@ export function openMic(): Promise<MediaStream> {
  * Reports the note of each pluck until the signal aborts, and if the microphone is lost before then.
  * Rejects if the microphone can't be used.
  */
-export async function listen(signal: AbortSignal, onMidi: (midi: number) => void, onLost: () => void): Promise<void> {
+export async function listen(
+  instrument: Instrument,
+  signal: AbortSignal,
+  onMidi: (midi: number) => void,
+  onLost: () => void,
+): Promise<void> {
   const stream = await openMic();
   const context = new AudioContext();
   // Not left to read(), which the browser pauses while the page is hidden.
@@ -89,7 +94,7 @@ export async function listen(signal: AbortSignal, onMidi: (midi: number) => void
   context.createMediaStreamSource(stream).connect(analyser);
 
   const frame = new Float32Array(FRAME_SIZE);
-  const detectPluck = createPluckDetector();
+  const detectPluck = createPluckDetector(instrument);
   function read(): void {
     if (signal.aborted) return;
     analyser.getFloatTimeDomainData(frame);

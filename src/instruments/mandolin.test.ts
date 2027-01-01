@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest';
-import { NATURALS, NOTE_SETS, place, position } from './mandolin';
-import { fullName } from './note';
+import { noteSets, place, position } from '../instrument';
+import { fullName } from '../note';
+import { mandolin } from './mandolin';
+
+const SETS = noteSets(mandolin);
+const NATURALS = SETS['Natural notes'].notes;
 
 test('naturals run from G3 to B5', () => {
   expect(NATURALS).toHaveLength(17);
@@ -9,14 +13,14 @@ test('naturals run from G3 to B5', () => {
 });
 
 test('finds first-position frets', () => {
-  expect(position({ letter: 'D', accidental: '', octave: 4 })).toBe('open D string');
-  expect(position({ letter: 'B', accidental: '', octave: 4 })).toBe('A string, fret 2');
-  expect(position({ letter: 'B', accidental: '', octave: 5 })).toBe('E string, fret 7');
+  expect(position(mandolin, { letter: 'D', accidental: '', octave: 4 })).toBe('open D string');
+  expect(position(mandolin, { letter: 'B', accidental: '', octave: 4 })).toBe('A string, fret 2');
+  expect(position(mandolin, { letter: 'B', accidental: '', octave: 5 })).toBe('E string, fret 7');
 });
 
 test('groups notes into sets', () => {
   const names = Object.fromEntries(
-    Object.entries(NOTE_SETS).map(([name, { notes }]) => [name, notes.map(fullName).join(' ')]),
+    Object.entries(SETS).map(([name, { notes }]) => [name, notes.map(fullName).join(' ')]),
   );
   expect(names).toMatchObject({
     'Open strings': 'G3 D4 A4 E5',
@@ -33,6 +37,6 @@ test('groups notes into sets', () => {
 });
 
 test('numbers tab lines from the top', () => {
-  expect(place({ letter: 'B', accidental: '', octave: 5 })).toMatchObject({ line: 1, fret: 7 });
-  expect(place({ letter: 'A', accidental: '', octave: 3 })).toMatchObject({ line: 4, fret: 2 });
+  expect(place(mandolin, { letter: 'B', accidental: '', octave: 5 })).toMatchObject({ line: 1, fret: 7 });
+  expect(place(mandolin, { letter: 'A', accidental: '', octave: 3 })).toMatchObject({ line: 4, fret: 2 });
 });

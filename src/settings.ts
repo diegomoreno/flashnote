@@ -1,4 +1,4 @@
-import { NOTE_SETS, SET_GROUPS, type NoteSet } from './mandolin';
+import { noteSets, type Instrument, type NoteSet } from './instrument';
 import { loadSet, loadTheme, saveSet, saveTheme } from './storage';
 
 const menuEl = document.querySelector<HTMLButtonElement>('#menu')!;
@@ -14,11 +14,12 @@ export interface Settings {
 }
 
 /** Sets up the settings menu. Reports when it opens and when another set is chosen. */
-export function createSettings(onOpen: () => void, onSetChange: () => void): Settings {
+export function createSettings(instrument: Instrument, onOpen: () => void, onSetChange: () => void): Settings {
+  const sets = noteSets(instrument);
   let name = loadSet() ?? '';
-  if (!Object.hasOwn(NOTE_SETS, name)) name = Object.keys(NOTE_SETS)[0];
+  if (!Object.hasOwn(sets, name)) name = Object.keys(sets)[0];
 
-  drawSets();
+  drawSets(instrument);
   showSet(name);
   menuEl.addEventListener('click', () => {
     onOpen();
@@ -46,7 +47,7 @@ export function createSettings(onOpen: () => void, onSetChange: () => void): Set
 
   return {
     get set() {
-      return NOTE_SETS[name];
+      return sets[name];
     },
     get isOpen() {
       return settingsEl.open;
@@ -54,8 +55,8 @@ export function createSettings(onOpen: () => void, onSetChange: () => void): Set
   };
 }
 
-function drawSets(): void {
-  for (const [heading, sets] of Object.entries(SET_GROUPS)) {
+function drawSets({ setGroups }: Instrument): void {
+  for (const [heading, sets] of Object.entries(setGroups)) {
     const section = document.createElement('section');
     const title = document.createElement('h3');
     title.textContent = heading;

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { mandolin } from './instruments/mandolin';
 import { createListener } from './listener';
 import { listen } from './mic';
 
@@ -18,7 +19,7 @@ afterEach(() => {
 function setUp(permission: Promise<void>) {
   let pluck = (_midi: number): void => {};
   let unplug = (): void => {};
-  vi.mocked(listen).mockImplementation((_signal, onMidi, onLost) => {
+  vi.mocked(listen).mockImplementation((_instrument, _signal, onMidi, onLost) => {
     pluck = onMidi;
     unplug = onLost;
     return permission;
@@ -26,6 +27,7 @@ function setUp(permission: Promise<void>) {
   const heard: number[] = [];
   const statuses: string[] = [];
   const listener = createListener(
+    mandolin,
     (midi) => heard.push(midi),
     () => statuses.push(listener.state.status),
   );

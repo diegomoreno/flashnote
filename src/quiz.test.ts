@@ -1,8 +1,12 @@
 import { expect, test, vi } from 'vitest';
-import { ALL_NOTES, NATURALS, NOTE_SETS } from './mandolin';
+import { noteSets } from './instrument';
+import { mandolin } from './instruments/mandolin';
 import { fullName, noteName } from './note';
 import { updateWeights } from './progress';
 import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
+
+const SETS = noteSets(mandolin);
+const NATURALS = SETS['Natural notes'].notes;
 
 // Both functions are random, so repeat each check.
 const RUNS = 100;
@@ -46,7 +50,7 @@ test('offers sharps or flats in pairs', () => {
   const flat = { letter: 'B', accidental: 'b', octave: 4 } as const;
   expect(accidentalChoices(flat)).toEqual(['Ab', 'A', 'Bb', 'B']);
 
-  for (const note of ALL_NOTES) {
+  for (const note of mandolin.notes) {
     for (let i = 0; i < RUNS; i++) {
       const names = accidentalChoices(note);
       expect(new Set(names).size).toBe(4);
@@ -56,7 +60,7 @@ test('offers sharps or flats in pairs', () => {
 });
 
 test('offers only naturals and sharps in a key', () => {
-  for (const { key, notes } of Object.values(NOTE_SETS)) {
+  for (const { key, notes } of Object.values(SETS)) {
     if (!key) continue;
     for (const note of notes) {
       for (let i = 0; i < RUNS; i++) {
