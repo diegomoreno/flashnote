@@ -54,7 +54,7 @@ The theme follows the system unless the player picks Light or Dark in the settin
 | Other buttons | 16px | 600 |
 | Switch labels | 16px | 500 |
 | Segments and settings subheadings | 15px | 600 |
-| Notes under the table | 15px | 400 |
+| Notes under the table and in the settings | 15px | 400 |
 | Key hints | 13px | 500 |
 
 Write sizes in `rem`, so they follow the browser's text size. Numbers in tables use `tabular-nums`, so they line up.
