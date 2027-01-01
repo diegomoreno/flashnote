@@ -71,10 +71,13 @@
             />
             <button type="submit">Check</button>
           </form>
-          <button id="next" type="button" aria-keyshortcuts="Enter">Next</button>
-          <label id="autoplay-option" class="switch">
-            <input type="checkbox" role="switch" id="autoplay" /> Play sound after answering
-          </label>
+          <button id="next" type="button"></button>
+          <div id="controls">
+            <label id="autoplay-option" class="switch">
+              <input type="checkbox" role="switch" id="autoplay" /> Play sound after answering
+            </label>
+            <button id="stop" type="button" aria-keyshortcuts="Escape">Stop <kbd aria-hidden="true">Esc</kbd></button>
+          </div>
         </div>
       </div>
       <details id="tracker" hidden>

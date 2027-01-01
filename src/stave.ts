@@ -9,7 +9,7 @@ import {
   Voice,
   VoiceMode,
 } from 'vexflow/bravura';
-import type { Place } from './mandolin';
+import { place } from './mandolin';
 import type { Note } from './note';
 
 // In VexFlow's units, where staff lines are 10 apart.
@@ -27,10 +27,10 @@ const LINE_WIDTH = 0.8;
 const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 
 /**
- * Draws a note on the treble clef. With a major key, its signature stands in for the note's
- * accidental. With a place, mandolin tab is drawn below.
+ * Draws a note on the treble clef, or an empty staff without one. With a major key, its signature
+ * stands in for the note's accidental. With tab, mandolin tab is drawn below.
  */
-export function drawNote(el: HTMLDivElement, note: Note, { key, tab }: { key?: string; tab?: Place }): void {
+export function drawNote(el: HTMLDivElement, note: Note | undefined, { key, tab }: { key?: string; tab: boolean }): void {
   const height = STAVE_HEIGHT + (tab ? TAB_HEIGHT : 0);
   el.replaceChildren();
   const renderer = new Renderer(el, Renderer.Backends.SVG);
@@ -43,28 +43,33 @@ export function drawNote(el: HTMLDivElement, note: Note, { key, tab }: { key?: s
   if (key) stave.addKeySignature(key);
   drawStave(stave, INK);
 
-  const staveNote = new StaveNote({
-    keys: [`${note.letter}${note.accidental}/${note.octave}`],
-    duration: 'w',
-  });
-  staveNote.setLedgerLineStyle({ strokeStyle: INK, lineWidth: LINE_WIDTH });
-  if (note.accidental && !key) staveNote.addModifier(new Accidental(note.accidental));
-  const voice = new Voice().setMode(VoiceMode.SOFT).addTickable(staveNote);
-  new Formatter().joinVoices([voice]).format([voice]);
-  staveNote.setStave(stave);
-  // Keep the note in the same place, with or without an accidental.
-  const center = (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2;
-  const tick = staveNote.checkTickContext();
-  tick.setX(tick.getX() + NOTE_X - center);
-  voice.draw(context, stave);
+  if (note) {
+    const staveNote = new StaveNote({
+      keys: [`${note.letter}${note.accidental}/${note.octave}`],
+      duration: 'w',
+    });
+    staveNote.setLedgerLineStyle({ strokeStyle: INK, lineWidth: LINE_WIDTH });
+    if (note.accidental && !key) staveNote.addModifier(new Accidental(note.accidental));
+    const voice = new Voice().setMode(VoiceMode.SOFT).addTickable(staveNote);
+    new Formatter().joinVoices([voice]).format([voice]);
+    staveNote.setStave(stave);
+    // Keep the note in the same place, with or without an accidental.
+    const center = (staveNote.getNoteHeadBeginX() + staveNote.getNoteHeadEndX()) / 2;
+    const tick = staveNote.checkTickContext();
+    tick.setX(tick.getX() + NOTE_X - center);
+    voice.draw(context, stave);
+  }
 
   if (tab) {
     const tabStave = new TabStave(MARGIN, STAVE_HEIGHT + 5.6, WIDTH - 2 * MARGIN, { ...options, numLines: 4 });
     drawStave(tabStave, TAB_LINES);
     [...'TAB'].forEach((letter, i) => drawText(letter, 16.25, tabStave.getYForLine(i) + 8.75, 10.6));
-    const y = tabStave.getYForLine(tab.line - 1);
-    context.clearRect(NOTE_X - 6, y - 6, 12, 12); // hides the line behind the number
-    drawText(String(tab.fret), NOTE_X, y + 4, 11.9);
+    if (note) {
+      const { line, fret } = place(note);
+      const y = tabStave.getYForLine(line - 1);
+      context.clearRect(NOTE_X - 6, y - 6, 12, 12); // hides the line behind the number
+      drawText(String(fret), NOTE_X, y + 4, 11.9);
+    }
   }
 
   function drawStave(stave: Stave, strokeStyle: string): void {

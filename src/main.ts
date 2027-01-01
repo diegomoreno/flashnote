@@ -1,5 +1,5 @@
 import { createListener } from './listener';
-import { ALL_NOTES, NOTE_SETS, SET_GROUPS, place, position } from './mandolin';
+import { ALL_NOTES, NOTE_SETS, SET_GROUPS, position } from './mandolin';
 import { fullName, midiName, noteName, parseName, toMidi, type Note } from './note';
 import { NO_PROGRESS, recordAnswer, type Mode } from './progress';
 import { accidentalChoices, choices, nextNote } from './quiz';
@@ -39,6 +39,7 @@ const feedbackEl = document.querySelector<HTMLParagraphElement>('#feedback')!;
 const trackerEl = document.querySelector<HTMLDetailsElement>('#tracker')!;
 const resetEl = document.querySelector<HTMLButtonElement>('#reset')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
+const stopEl = document.querySelector<HTMLButtonElement>('#stop')!;
 
 // Long enough to read where the note is before the next card.
 const NEXT_CARD_MS = 1500;
@@ -50,6 +51,7 @@ const isWide = matchMedia('(min-width: 48rem)'); // as in style.css
 let mode: Mode = 'choice';
 let set = loadSet() ?? '';
 if (!Object.hasOwn(NOTE_SETS, set)) set = Object.keys(NOTE_SETS)[0];
+let running = false;
 let answered = false;
 let nextCardTimer = 0;
 let note: Note;
@@ -59,29 +61,57 @@ let shownAt = 0;
 
 const listener = createListener(hear, showListener);
 
+function start(): void {
+  running = true;
+  showCard();
+  if (mode === 'mic') startListener();
+}
+
+/** Puts the card away without recording it, so a break doesn't count as a slow answer. */
+function stop(): void {
+  running = false;
+  listener.stop();
+  showCard();
+}
+
+/** Shows the next note, or an empty staff while stopped. */
 function showCard(): void {
   clearTimeout(nextCardTimer);
   answered = false;
   wrongTries = 0;
   shownAt = performance.now();
-  note = nextNote(NOTE_SETS[set].notes, progress.weights, note);
+  if (running) note = nextNote(NOTE_SETS[set].notes, progress.weights, note);
   drawCard();
-  hintEl.textContent = mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
+  hearEl.disabled = !running;
+  stopEl.hidden = !running;
+  hintEl.textContent = running && mode === 'mic' && loadShowAnswer() ? `${fullName(note)}: ${position(note)}` : '';
   showFeedback('');
   nextEl.hidden = true;
   nextEl.blur(); // so Enter can't press it once it says Show answer
   choicesEl.replaceChildren();
-  typedEl.hidden = mode !== 'text';
-  if (mode === 'text') showTyped();
+  typedEl.hidden = !running || mode !== 'text';
+  if (!running) showStart();
+  else if (mode === 'text') showTyped();
   else if (mode === 'choice') showChoices();
   else showListener();
 }
 
 function drawCard(): void {
-  drawNote(staveEl, note, {
-    key: NOTE_SETS[set].key,
-    tab: tabEl.checked ? place(note) : undefined,
-  });
+  drawNote(staveEl, running ? note : undefined, { key: NOTE_SETS[set].key, tab: tabEl.checked });
+  staveEl.ariaLabel = running ? 'A note on the treble clef' : 'An empty treble clef staff';
+}
+
+function showStart(): void {
+  showFeedback('Ready when you are.');
+  showNext('Start', 'Enter');
+}
+
+/** Shows the button for the next step, with its shortcut. */
+function showNext(text: string, key: 'Enter' | 'S'): void {
+  nextEl.textContent = text;
+  nextEl.ariaKeyShortcuts = key;
+  nextEl.className = key === 'Enter' ? 'primary' : '';
+  nextEl.hidden = false;
 }
 
 function showTracker(): void {
@@ -167,9 +197,7 @@ function showListener(): void {
   else if (state.status === 'waiting') showFeedback('Waiting for the microphone…', 'mic');
   else if (state.status === 'playing') showFeedback('Playing the note…', 'mic');
   else if (state.status === 'listening') showFeedback('Listening. Play the note.', 'mic');
-  nextEl.textContent = 'Show answer';
-  nextEl.ariaKeyShortcuts = 'S';
-  nextEl.className = '';
+  showNext('Show answer', 'S');
   nextEl.hidden = state.status !== 'listening' && state.status !== 'playing';
 }
 
@@ -220,14 +248,12 @@ function finish(isCorrect: boolean): void {
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
   showFeedback(verdict, isCorrect ? 'correct' : 'wrong', `${noteName(note)}: ${position(note)}`);
-  nextEl.textContent = 'Next';
-  nextEl.ariaKeyShortcuts = 'Enter';
-  nextEl.className = 'primary';
-  nextEl.hidden = false;
+  showNext('Next', 'Enter');
 }
 
-// Enter presses Next. S presses Show answer: a separate key, because in Play It the next card can
-// appear just as you press Enter. T shows or hides the tab. H plays the note.
+// Enter presses Start or Next. Escape presses Stop. S presses Show answer: a separate key, because
+// in Play It the next card can appear just as you press Enter. T shows or hides the tab. H plays
+// the note.
 // A letter picks that choice, with Shift for its sharp or flat.
 document.addEventListener('keydown', (e) => {
   if (settingsEl.open) return;
@@ -235,12 +261,16 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
-    if (!handled && answered) nextEl.click();
+    if (!handled && (answered || !running)) nextEl.click();
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (running) stop();
     return;
   }
   const key = e.key.toUpperCase();
   if (key === 'S' && mode === 'mic') {
-    if (!answered && !nextEl.hidden) nextEl.click();
+    if (running && !answered && !nextEl.hidden) nextEl.click();
     return;
   }
   if (key === 'T' || key === 'H') {
@@ -267,7 +297,7 @@ modesEl.addEventListener('change', (e) => {
   listener.stop();
   autoplayOptionEl.hidden = mode === 'mic'; // you've just played it yourself
   showCard();
-  if (mode === 'mic') startListener();
+  if (running && mode === 'mic') startListener();
 });
 
 drawSets();
@@ -314,8 +344,14 @@ resetEl.addEventListener('click', () => {
 });
 
 nextEl.addEventListener('click', () => {
-  if (answered) showCard();
+  if (!running) start();
+  else if (answered) showCard();
   else finish(false);
+});
+
+stopEl.addEventListener('click', stop);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && running) stop(); // nobody is looking at the card
 });
 
 // On wide screens the table is always open, without its toggle.
