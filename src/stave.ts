@@ -21,7 +21,7 @@ const LINE_WIDTH = 0.8;
 const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 const GLYPH_SCALE = LINE_SPACING / 250;
 
-// How many sharps each major key has, and the notes they sit on, in the order they're written.
+// Sharps in each major key, and the notes they sit on in written order.
 const KEY_SHARPS = { G: 1, D: 2, A: 3 };
 const SHARP_NOTES: Pick<Note, 'letter' | 'octave'>[] = [
   { letter: 'F', octave: 5 },
@@ -29,7 +29,7 @@ const SHARP_NOTES: Pick<Note, 'letter' | 'octave'>[] = [
   { letter: 'G', octave: 5 },
 ];
 
-/** A major key whose signature can be drawn. */
+/** A major key. */
 export type Key = keyof typeof KEY_SHARPS;
 
 /** Accidentals don't move the note. */
