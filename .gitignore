@@ -42,3 +42,7 @@ dist
 
 ### Microphone test recordings ###
 flashnote-recording*.json
+
+### Playwright ###
+test-results
+playwright-report

@@ -20,9 +20,10 @@ Covers first position, G3 to B5. In Multiple Choice, click a note or press its l
 
 ```sh
 npm install
-npm run dev    # start the app
-npm test       # run unit tests
-npm run build  # type-check and build to dist/
+npm run dev           # start the app
+npm test              # run unit tests
+npm run test:browser  # test the app in Chrome, which has to be installed
+npm run build         # type-check and build to dist/
 ```
 
 Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.

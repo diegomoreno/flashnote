@@ -1,0 +1,95 @@
+import { expect, test, type Page } from '@playwright/test';
+import { midiName, toMidi, type Letter } from '../src/note';
+
+const next = (page: Page) => page.locator('#next');
+const feedback = (page: Page) => page.locator('#feedback');
+
+/** Opens the app and waits until it's ready to start. */
+async function open(page: Page): Promise<void> {
+  await page.goto('/');
+  await expect(next(page)).toHaveText('Start');
+}
+
+/** How many cards the table says were answered. */
+async function seen(page: Page): Promise<number> {
+  const counts = await page.locator('#tracker tbody td:nth-child(2)').allTextContents();
+  return counts.reduce((sum, count) => sum + Number(count), 0);
+}
+
+/** Replaces the microphone with one that the page can control: pluck(midi) and unplug(). */
+async function fakeMicrophone(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const context = new AudioContext();
+      const output = context.createMediaStreamDestination();
+      const volume = new GainNode(context, { gain: 0 });
+      volume.connect(output);
+      Object.assign(window, {
+        pluck(midi: number) {
+          const start = context.currentTime + 0.2; // a pause first, so each pluck stands out
+          const string = new OscillatorNode(context, { type: 'triangle', frequency: 440 * 2 ** ((midi - 69) / 12) });
+          string.connect(volume);
+          volume.gain.cancelScheduledValues(0);
+          volume.gain.setValueAtTime(0, context.currentTime);
+          volume.gain.setValueAtTime(0.3, start);
+          volume.gain.setValueAtTime(0, start + 0.5);
+          string.start(start);
+          string.stop(start + 0.5);
+        },
+        unplug: () => output.stream.getTracks()[0].dispatchEvent(new Event('ended')),
+      });
+      return output.stream;
+    };
+  });
+}
+
+test('starts, answers and moves on with the keyboard', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#choices button')).toHaveCount(4);
+  await page.keyboard.press((await page.locator('#choices button').first().textContent())!);
+  await expect(feedback(page)).toHaveClass(/correct|wrong/);
+  expect(await seen(page)).toBe(1);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#choices button:enabled')).toHaveCount(4);
+});
+
+test('stops without counting the card', async ({ page }) => {
+  await open(page);
+  await next(page).click();
+  await page.keyboard.press('Escape');
+  await expect(next(page)).toHaveText('Start');
+  await expect(page.locator('#choices button')).toHaveCount(0);
+  expect(await seen(page)).toBe(0);
+});
+
+test('hears wrong and right notes in Play It', async ({ page }) => {
+  await fakeMicrophone(page);
+  await page.addInitScript(() => localStorage.setItem('flashnote.showAnswer', 'true'));
+  await open(page);
+  await page.getByLabel('Play It').check();
+  await next(page).click();
+  await expect(feedback(page)).toContainText('Listening');
+
+  // The default set has no sharps or flats.
+  const [letter, octave] = (await page.locator('#hint').textContent())!;
+  const midi = toMidi({ letter: letter as Letter, accidental: '', octave: Number(octave) });
+  const wrong = midi === 69 ? 62 : 69;
+  await page.evaluate(`pluck(${wrong})`);
+  await expect(feedback(page)).toContainText(`Heard ${midiName(wrong)}. Try again.`);
+  await page.evaluate(`pluck(${midi})`);
+  await expect(feedback(page)).toContainText('Correct!');
+  // Seen, right, missed, wrong tries and time
+  await expect(page.locator('#tracker tbody td')).toHaveText(['1', '1', '0', '1', /s$/]);
+  await expect(feedback(page)).toContainText('Listening'); // the next card
+});
+
+test('checks a typed note', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Type It').check();
+  await next(page).click();
+  await page.keyboard.type('g');
+  await page.keyboard.press('Enter');
+  await expect(feedback(page)).toHaveClass(/correct|wrong/);
+  expect(await seen(page)).toBe(1);
+});
