@@ -24,6 +24,7 @@ npm run dev           # start the app
 npm test              # run unit tests
 npm run test:browser  # test the app in Chrome, which has to be installed
 npm run build         # type-check and build to dist/
+npm run format        # format the code, which CI checks
 ```
 
 Pushing to `main` tests, builds and deploys the site to GitHub Pages. Pull requests are tested and built, but not deployed.
