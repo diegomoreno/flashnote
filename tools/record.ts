@@ -1,5 +1,5 @@
 // Development page for tuning note detection: records a guided take to a JSON file.
-// It isn't part of the production build, which only includes index.html.
+// It isn't part of the production build.
 import { openMic } from '../src/mic';
 
 const STEP_SECONDS = 4;

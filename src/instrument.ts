@@ -15,20 +15,20 @@ export interface Place {
 
 export interface NoteSet {
   notes: Note[];
-  /** Major key whose signature is drawn, so the notes themselves are drawn without accidentals. */
+  /** Major key signature to draw in place of accidentals. */
   key?: string;
 }
 
 export interface Instrument {
   name: string;
-  /** Highest first, like the lines of its tab. */
+  /** Highest first. */
   strings: InstrumentString[];
   /** MIDI numbers of the lowest and highest notes. */
   lowest: number;
   highest: number;
-  /** Every note the app can ask for, low to high. */
+  /** Low to high. */
   notes: Note[];
-  /** Sets of notes to practice, by heading and name. */
+  /** By heading, then name. */
   setGroups: Record<string, Record<string, NoteSet>>;
 }
 
@@ -40,7 +40,6 @@ interface InstrumentOptions {
   lastFret: number;
 }
 
-/** A fretted instrument. */
 export function createInstrument({ name, strings, lastFret }: InstrumentOptions): Instrument {
   const lowest = strings.at(-1)!.midi;
   const highest = strings[0].midi + lastFret;
@@ -91,7 +90,6 @@ export function createInstrument({ name, strings, lastFret }: InstrumentOptions)
   };
 }
 
-/** Every set of notes to practice, by name. */
 export function noteSets({ setGroups }: Instrument): Record<string, NoteSet> {
   return Object.assign({}, ...Object.values(setGroups));
 }
@@ -106,7 +104,7 @@ export function place({ strings }: Pick<Instrument, 'strings'>, note: Note): Pla
   return { string: string.name, line: index + 1, fret: midi - string.midi };
 }
 
-/** Where to play a note in first position, e.g. "A string, fret 2". */
+/** E.g. "A string, fret 2". */
 export function position(instrument: Instrument, note: Note): string {
   const { string, fret } = place(instrument, note);
   return fret === 0 ? `open ${string} string` : `${string} string, fret ${fret}`;

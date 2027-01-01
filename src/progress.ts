@@ -3,22 +3,21 @@ import { addTime, isSlow } from './speed';
 
 export type Mode = 'choice' | 'text' | 'mic';
 
-/** How likely each note is to come up, by full name. Notes that aren't listed have a weight of 1. */
+/** How likely each note is to come up, by full name. Defaults to 1. */
 export type Weights = Record<string, number>;
 
-/** Results for one note. Wrong tries are other notes played while looking for it. */
+/** Wrong tries are other notes played while looking for this one. */
 export interface Result {
   right: number;
   missed: number;
   wrongTries: number;
-  /** Seconds taken by the latest right answers. */
+  /** Seconds taken by recent right answers. */
   times: number[];
 }
 
-/** Results by full note name. Notes that haven't been answered aren't listed. */
+/** By full note name. */
 export type Results = Record<string, Result>;
 
-/** Everything remembered about the player's answers. */
 export interface Progress {
   weights: Weights;
   results: Results;
@@ -36,7 +35,6 @@ export interface Answer {
   seconds: number;
 }
 
-/** The progress after answering a card. */
 export function recordAnswer({ weights, results, pace }: Progress, answer: Answer): Progress {
   const { note, mode, isCorrect, seconds } = answer;
   const slow = isSlow(seconds, pace[mode]);
@@ -54,7 +52,6 @@ const SLOW_WEIGHT = 2;
 
 export type Outcome = 'right' | 'slow' | 'missed';
 
-/** The weights after answering a note. */
 export function updateWeights(weights: Weights, note: Note, outcome: Outcome): Weights {
   const { [fullName(note)]: weight = 1, ...rest } = weights;
   const lowered = Math.max(weight - 1, outcome === 'slow' ? SLOW_WEIGHT : 1);

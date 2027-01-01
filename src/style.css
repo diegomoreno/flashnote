@@ -117,7 +117,6 @@ button:disabled,
   }
 }
 
-/* While the menu is open */
 #menu:has(+ [open]) {
   border-color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
@@ -385,7 +384,6 @@ button.wrong:disabled,
   background-image: url('./icons/cross.svg');
 }
 
-/* What the microphone is doing */
 #feedback.mic {
   flex: 1;
   flex-direction: column;

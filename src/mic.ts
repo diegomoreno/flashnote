@@ -2,13 +2,13 @@ import { PitchDetector } from 'pitchy';
 import type { Instrument } from './instrument';
 import { hzToMidi } from './note';
 
-// Samples per reading: about 9 cycles of the mandolin's lowest note, G3, at 48 kHz.
+// Samples per reading, enough for several cycles of the lowest note.
 export const FRAME_SIZE = 2048;
 
 // Tuned by replaying a real mandolin recorded with record.html.
 const MIN_CLARITY = 0.9;
 const MIN_VOLUME = 0.003; // RMS amplitude, where 1 is full scale
-const OCTAVE_STRICTNESS = 0.95; // pitchy's default, 0.9, often hears the G string an octave high
+const OCTAVE_STRICTNESS = 0.95; // pitchy's default often hears low notes an octave high
 const HOLD_MS = 100; // skips the unstable start of a pluck
 
 // A pluck is a jump to at least this many times the volume of a moment ago.
@@ -20,7 +20,7 @@ const detector = PitchDetector.forFloat32Array(FRAME_SIZE);
 detector.minVolumeAbsolute = MIN_VOLUME;
 detector.clarityThreshold = OCTAVE_STRICTNESS;
 
-/** The instrument's note in one frame of audio as a MIDI number, or undefined if none is clear. */
+/** The MIDI number heard in a frame, or undefined if no note is clear. */
 export function detectMidi(instrument: Instrument, frame: Float32Array, sampleRate: number): number | undefined {
   const [hz, clarity] = detector.findPitch(frame, sampleRate);
   if (clarity < MIN_CLARITY) return undefined;
@@ -30,8 +30,8 @@ export function detectMidi(instrument: Instrument, frame: Float32Array, sampleRa
 }
 
 /**
- * Returns a function that takes each frame of audio in turn and gives the note of each pluck once,
- * as soon as it's steady. Strings that are still ringing don't count again. Times are in ms.
+ * Returns a function that takes successive frames and gives each pluck's note once, when it's steady.
+ * Strings that are still ringing don't count again. Times are in ms.
  */
 export function createPluckDetector(instrument: Instrument): (
   frame: Float32Array,
@@ -68,10 +68,7 @@ export function openMic(): Promise<MediaStream> {
   });
 }
 
-/**
- * Reports the note of each pluck until the signal aborts, and if the microphone is lost before then.
- * Rejects if the microphone can't be used.
- */
+/** Reports plucks until the signal aborts. Rejects if the microphone can't be used. */
 export async function listen(
   instrument: Instrument,
   signal: AbortSignal,
@@ -87,7 +84,7 @@ export async function listen(
   }
   if (signal.aborted) return release();
   signal.addEventListener('abort', release);
-  // Only when it's unplugged or blocked: stopping the track ourselves doesn't send this.
+  // Stopping the track ourselves doesn't send this.
   stream.getAudioTracks()[0].addEventListener('ended', onLost);
 
   const analyser = new AnalyserNode(context, { fftSize: FRAME_SIZE });

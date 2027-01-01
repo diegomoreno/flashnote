@@ -20,7 +20,6 @@ export function saveProgress(progress: Progress): void {
   localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 }
 
-/** The name of the chosen note set, if one was saved. */
 export function loadSet(): string | null {
   return localStorage.getItem(SET_KEY);
 }
@@ -37,7 +36,7 @@ export function saveShowTab(show: boolean): void {
   localStorage.setItem(TAB_KEY, String(show));
 }
 
-/** On unless it was turned off. */
+/** On by default. */
 export function loadAutoplay(): boolean {
   return localStorage.getItem(AUTOPLAY_KEY) !== 'false';
 }
@@ -46,7 +45,6 @@ export function saveAutoplay(play: boolean): void {
   localStorage.setItem(AUTOPLAY_KEY, String(play));
 }
 
-/** The chosen theme: system, light or dark. */
 export function loadTheme(): string {
   const saved = localStorage.getItem(THEME_KEY);
   return saved === 'light' || saved === 'dark' ? saved : 'system';

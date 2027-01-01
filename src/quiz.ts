@@ -16,7 +16,6 @@ export function nextNote(notes: Note[], weights: Weights, previous?: Note): Note
 /** The note's name plus three nearby natural ones, in musical order from the lowest. */
 export function choices(note: Note): string[] {
   const index = LETTERS.indexOf(note.letter);
-  // A window of four neighboring letters that contains the answer.
   const start = index - pick([0, 1, 2, 3]);
   return [0, 1, 2, 3].map((i) => letterAt(start + i));
 }
@@ -25,8 +24,8 @@ const SHARP_LETTERS = 'CDFGA';
 const FLAT_LETTERS = 'DEGAB';
 
 /**
- * Four names for a card where sharps and flats are possible: the note's letter and a neighbor, each
- * with and without the accidental, e.g. F, F#, G, G#. A lone sharp would give itself away.
+ * The note's letter and a neighbor, each with and without the accidental, e.g. F, F#, G, G#.
+ * A lone sharp would give itself away.
  */
 export function accidentalChoices(note: Note): string[] {
   const signs = (['#', 'b'] as const).filter((sign) =>
@@ -41,8 +40,8 @@ export function accidentalChoices(note: Note): string[] {
 }
 
 /**
- * Four neighboring names for a card in a key with sharps, e.g. E, F, F#, G. Flats would give
- * themselves away. A letter that can be sharp is offered both ways, because that's the easy mistake.
+ * Four neighboring names in a key with sharps, e.g. E, F, F#, G. Flats would give themselves away.
+ * Offers the note's letter with and without its sharp, because that's the easy mistake.
  */
 export function keyChoices(note: Note): string[] {
   const index = SHARP_NAMES.indexOf(note.letter);

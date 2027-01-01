@@ -5,14 +5,11 @@ const VOLUME = 0.2;
 
 let context: AudioContext | undefined;
 
-/**
- * Plays a note like a plucked mandolin course: two slightly detuned strings that lose brightness as
- * they fade. Returns how long until it's silent, in ms.
- */
+/** Plays a pair of slightly detuned strings. Returns how long until they're silent, in ms. */
 export function playNote(midi: number): number {
-  // Created on first use, because browsers block sound until the page is clicked or a key is pressed.
+  // Created on first use, because browsers block sound until the player interacts.
   context ??= new AudioContext();
-  void context.resume(); // the browser can suspend it, such as during a phone call
+  void context.resume(); // the browser can suspend it
   const now = context.currentTime;
   const end = now + SECONDS;
   const hz = midiToHz(midi);

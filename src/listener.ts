@@ -7,10 +7,10 @@ export type ListenerState =
 
 export interface Listener {
   readonly state: ListenerState;
-  /** Resolves to whether the microphone started. It didn't if it failed or was stopped first. */
+  /** Resolves to false if the microphone failed or was stopped first. */
   start(): Promise<boolean>;
   stop(): void;
-  /** Ignores the microphone for a while, even if it starts later, because the app itself is playing a note. */
+  /** Keeps the app from hearing its own note, even if the microphone starts later. */
   ignoreFor(ms: number): void;
 }
 

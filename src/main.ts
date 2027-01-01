@@ -35,7 +35,7 @@ const resetEl = document.querySelector<HTMLButtonElement>('#reset')!;
 const nextEl = document.querySelector<HTMLButtonElement>('#next')!;
 const stopEl = document.querySelector<HTMLButtonElement>('#stop')!;
 
-// Long enough to read where the note is before the next card.
+// Long enough to read the answer.
 const NEXT_CARD_MS = 1500;
 
 const ASK = 'Which note is this?';
@@ -55,7 +55,7 @@ let wrongTries = 0;
 let shownAt = 0;
 
 const listener = createListener(instrument, hear, showListener);
-// Opening the settings stops practice, because the card is out of reach behind them.
+// Practice stops because the settings cover the card.
 const settings = createSettings(instrument, () => running && stop(), showCard);
 
 function start(): void {
@@ -64,7 +64,7 @@ function start(): void {
   if (mode === 'mic') startListener();
 }
 
-/** Puts the card away without recording it, so a break doesn't count as a slow answer. */
+/** Discards the card, so a break doesn't count as a slow answer. */
 function stop(): void {
   running = false;
   listener.stop();
@@ -103,7 +103,6 @@ function showStart(): void {
   showNext('Start', 'Enter');
 }
 
-/** Shows the button for the next step, with its shortcut. */
 function showNext(text: string, key: 'Enter' | 'S'): void {
   nextEl.textContent = text;
   nextEl.ariaKeyShortcuts = key;
@@ -119,7 +118,6 @@ function showTracker(): void {
 
 type Look = '' | 'correct' | 'wrong' | 'mic' | 'mic heard' | 'mic failed';
 
-/** Shows a message, with its look from style.css. Any details follow in a lighter weight. */
 function showFeedback(text: string, look: Look = '', details = ''): void {
   const message = document.createElement('span');
   const lead = document.createElement('strong');
@@ -164,7 +162,6 @@ async function startListener(): Promise<void> {
   if (await listener.start()) shownAt = performance.now(); // don't count the wait for permission
 }
 
-/** Shows what the microphone is doing, unless the card's answer is on screen. */
 function showListener(): void {
   if (answered) return;
   const { state } = listener;
@@ -213,12 +210,11 @@ function answer(name: string): void {
   nextEl.focus();
 }
 
-/** Records the result and shows the answer. */
 function finish(isCorrect: boolean): void {
   clearTimeout(nextCardTimer);
   answered = true;
   const seconds = (performance.now() - shownAt) / 1000;
-  // Loaded each time, so that two open tabs don't overwrite each other's results.
+  // Reloaded so that two open tabs don't overwrite each other's results.
   saveProgress(recordAnswer(loadProgress(), { note, mode, isCorrect, wrongTries, seconds }));
   showTracker();
   const verdict = isCorrect ? 'Correct!' : mode === 'mic' ? 'Answer:' : 'Not quite.';
@@ -226,10 +222,7 @@ function finish(isCorrect: boolean): void {
   showNext('Next', 'Enter');
 }
 
-// Enter presses Start or Next. Escape presses Stop. S presses Show answer: a separate key, because
-// in Play It the next card can appear just as you press Enter. T shows or hides the tab. H plays
-// the note.
-// A letter picks that choice, with Shift for its sharp or flat.
+// Show answer has its own key, because in Play It the next card can appear just as you press Enter.
 document.addEventListener('keydown', (e) => {
   if (settings.isOpen) return;
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -237,7 +230,7 @@ document.addEventListener('keydown', (e) => {
     // Focused controls already respond to Enter themselves.
     const handled = (e.target as Element).closest('button, summary');
     if (!handled && (answered || !running)) {
-      e.preventDefault(); // or it would also submit the text box, which has just been focused
+      e.preventDefault(); // or it would also submit the newly focused text box
       nextEl.click();
     }
     return;
@@ -252,7 +245,7 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   if (key === 'T' || key === 'H') {
-    e.preventDefault(); // never part of a note name, so keep them out of the text box
+    e.preventDefault(); // keep shortcuts out of the text box
     if (key === 'T') tabEl.click();
     else hearEl.click();
     return;
@@ -305,15 +298,13 @@ nextEl.addEventListener('click', () => {
 
 stopEl.addEventListener('click', stop);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && running) stop(); // nobody is looking at the card
+  if (document.hidden && running) stop();
 });
 
-// On wide screens the table is always open, without its toggle.
 trackerEl.open = isWide.matches;
 isWide.addEventListener('change', () => (trackerEl.open = isWide.matches));
 showTracker();
 
-// VexFlow measures text as it draws, so its fonts have to be loaded first.
-// If one can't load, its fallback has to do.
+// VexFlow measures text as it draws, so load its fonts first. If one fails, its fallback is used.
 await Promise.allSettled(['30px Bravura', 'bold 12px "Bricolage Grotesque Variable"'].map((font) => document.fonts.load(font)));
 showCard();

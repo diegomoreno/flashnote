@@ -19,17 +19,13 @@ const LINE_SPACING = 10;
 const STAVE_HEIGHT = 112; // just fits Bb5 and G#3
 const TAB_MARGIN = 11.25; // above and below the tab lines, in total
 const NOTE_X = 133.75; // the note's center
-// Colors from style.css, so the drawing follows the theme.
 const INK = 'var(--ink)';
 const TAB_LINES = 'var(--line)';
 const CARD = 'var(--surface)';
 const LINE_WIDTH = 0.8;
 const TAB_FONT = "'Bricolage Grotesque Variable', sans-serif";
 
-/**
- * Draws a note on the treble clef, or an empty staff without one. With a major key, its signature
- * stands in for the note's accidental. With tab, the instrument's tab is drawn below.
- */
+/** Draws a note, or an empty staff without one. A key signature replaces the note's accidental. */
 export function drawNote(
   el: HTMLDivElement,
   instrument: Instrument,
@@ -85,7 +81,7 @@ export function drawNote(
     stave.setContext(context).drawWithStyle();
   }
 
-  /** Draws text centered on x. */
+  /** Centered on x. */
   function drawText(text: string, x: number, y: number, size: number): void {
     context.setFont(TAB_FONT, `${size}px`, 'bold');
     context.fillText(text, x - context.measureText(text).width / 2, y);

@@ -8,12 +8,10 @@ const setsEl = document.querySelector<HTMLFormElement>('#sets')!;
 const themeEl = document.querySelector<HTMLFieldSetElement>('#theme')!;
 
 export interface Settings {
-  /** The chosen set of notes to practice. */
   readonly set: NoteSet;
   readonly isOpen: boolean;
 }
 
-/** Sets up the settings menu. Reports when it opens and when another set is chosen. */
 export function createSettings(instrument: Instrument, onOpen: () => void, onSetChange: () => void): Settings {
   const sets = noteSets(instrument);
   let name = loadSet() ?? '';
@@ -41,7 +39,7 @@ export function createSettings(instrument: Instrument, onOpen: () => void, onSet
   themeEl.querySelector<HTMLInputElement>(`[value='${loadTheme()}']`)!.checked = true;
   themeEl.addEventListener('change', (e) => {
     const theme = (e.target as HTMLInputElement).value;
-    document.documentElement.dataset.theme = theme; // see style.css
+    document.documentElement.dataset.theme = theme;
     saveTheme(theme);
   });
 

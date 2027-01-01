@@ -5,8 +5,8 @@ const url = 'http://localhost:4173';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
-  // The installed Chrome, so there's no browser to download. GitHub's runners have it too.
+  // The installed Chrome, so there's no browser to download.
   use: { baseURL: url, channel: 'chrome' },
-  // The real build, which can also be tested while `npm run dev` is running.
+  // Tests the production build.
   webServer: { command: 'npx vite build && npx vite preview --port 4173 --strictPort', url },
 });

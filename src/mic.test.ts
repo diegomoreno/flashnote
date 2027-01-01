@@ -32,7 +32,7 @@ test('ignores sounds below the mandolin', () => {
   expect(detectMidi(mandolin, course(43), SAMPLE_RATE)).toBeUndefined();
 });
 
-/** The notes detected, at 60 frames a second, while each [note, volume] sounds for half a second. */
+/** The notes detected while each sound plays for half a second, at 60 frames a second. */
 function play(...sounds: [midi: number, volume: number][]): number[] {
   const detectPluck = createPluckDetector(mandolin);
   const heard: number[] = [];

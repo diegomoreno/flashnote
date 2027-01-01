@@ -2,7 +2,6 @@ import { fullName, type Note } from './note';
 import type { Results } from './progress';
 import { median } from './speed';
 
-/** Fills the table body with one row per answered note, low to high. */
 export function drawTracker(body: HTMLTableSectionElement, notes: Note[], results: Results): void {
   body.replaceChildren();
   for (const name of notes.map(fullName)) {

@@ -8,7 +8,7 @@ import { accidentalChoices, choices, keyChoices, nextNote } from './quiz';
 const SETS = noteSets(mandolin);
 const NATURALS = SETS['Natural notes'].notes;
 
-// Both functions are random, so repeat each check.
+// The quiz is random, so repeat each check.
 const RUNS = 100;
 
 test('never repeats the previous note', () => {
@@ -30,7 +30,7 @@ test('offers four different names including the answer', () => {
 test('a missed note comes up four times as often', () => {
   const [previous, missed] = NATURALS;
   const weights = updateWeights({}, missed, 'missed');
-  const total = 4 + 15; // the missed note plus the 15 others that can follow
+  const total = 4 + 15; // the missed note plus the others
   const random = vi.spyOn(Math, 'random');
   const counts: Record<string, number> = {};
   for (let i = 0; i < total; i++) {

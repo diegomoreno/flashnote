@@ -87,7 +87,7 @@ test('hears wrong and right notes in Play It', async ({ page }) => {
   await expect(feedback(page)).toContainText('Correct!');
   // Seen, right, missed, wrong tries and time
   await expect(page.locator('#tracker tbody td')).toHaveText(['1', '1', '0', '1', /s$/]);
-  await expect(feedback(page)).toContainText('Listening'); // the next card
+  await expect(feedback(page)).toContainText('Listening');
 });
 
 test('checks a typed note', async ({ page }) => {
@@ -153,7 +153,7 @@ test('stops when the settings open', async ({ page }) => {
   await expect(next(page)).toHaveText('Start');
   await expect(page.locator('#choices button')).toHaveCount(0);
   await expect(page.locator('#menu')).not.toBeFocused(); // cleared just after the settings close
-  await page.keyboard.press('Enter'); // starts again, without opening the settings
+  await page.keyboard.press('Enter');
   await expect(page.locator('#choices button')).toHaveCount(4);
 });
 
