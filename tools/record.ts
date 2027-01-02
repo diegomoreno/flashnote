@@ -1,22 +1,26 @@
-// Development page for tuning note detection: records a guided take to a JSON file.
+// Development page for tuning note detection: records a guided take to a compressed JSON file.
 // It isn't part of the production build.
+import type { Instrument } from '../src/instrument';
+import { INSTRUMENTS } from '../src/instruments';
 import { openMic } from '../src/mic';
 
 const STEP_SECONDS = 4;
 
-// `midi` is the expected note, or null when there isn't a single one.
-const STEPS: { text: string; midi: number | null }[] = [
-  { text: 'Stay quiet', midi: null },
-  { text: 'Pluck the open G string once, let it ring', midi: 55 },
-  { text: 'Pluck the open D string once', midi: 62 },
-  { text: 'Pluck the open A string once', midi: 69 },
-  { text: 'Pluck the open E string once', midi: 76 },
-  { text: 'G string, fret 2', midi: 57 },
-  { text: 'A string, fret 3', midi: 72 },
-  { text: 'E string, fret 7', midi: 83 },
-  { text: 'Open A string, softly', midi: 69 },
-  { text: 'Open G, D, A, E, one after another, without muting', midi: null },
-];
+interface Step {
+  text: string;
+  /** The expected note, or null when there isn't a single one. */
+  midi: number | null;
+}
+
+function stepsFor({ strings, lastFret }: Instrument): Step[] {
+  const fromBottom = strings.toReversed();
+  return [
+    { text: 'Stay quiet', midi: null },
+    ...fromBottom.map(({ name, midi }) => ({ text: `Open ${name} string`, midi })),
+    ...fromBottom.map(({ name, midi }) => ({ text: `${name} string, fret ${lastFret}`, midi: midi + lastFret })),
+    ...fromBottom.map(({ name, midi }) => ({ text: `Open ${name} string, softly`, midi })),
+  ];
+}
 
 // Passes raw samples to the page.
 const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor {
@@ -26,39 +30,61 @@ const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor {
   }
 });`;
 
+const instrumentEl = document.querySelector<HTMLSelectElement>('#instrument')!;
 const stepEl = document.querySelector<HTMLHeadingElement>('#step')!;
 const countEl = document.querySelector<HTMLParagraphElement>('#count')!;
 const startEl = document.querySelector<HTMLButtonElement>('#start')!;
+const stepsEl = document.querySelector<HTMLOListElement>('#steps')!;
 
-async function record(): Promise<void> {
+let recording: AbortController | undefined;
+
+/** Returns the saved file's name. Rejects without saving if the signal aborts. */
+async function record(instrument: Instrument, signal: AbortSignal): Promise<string> {
   const stream = await openMic();
   const context = new AudioContext();
   try {
     await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
     const tap = new AudioWorkletNode(context, 'tap');
-    const chunks: Float32Array[] = [];
+    const chunks: Int16Array[] = [];
     let length = 0;
     tap.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      chunks.push(data);
+      chunks.push(toInt16(data));
       length += data.length;
     };
     // The worklet outputs silence, but only runs while connected.
     context.createMediaStreamSource(stream).connect(tap).connect(context.destination);
 
+    const planned = stepsFor(instrument);
     const steps = [];
-    for (const [i, step] of STEPS.entries()) {
+    for (const [i, step] of planned.entries()) {
       stepEl.textContent = step.text;
-      countEl.textContent = `${i + 1} of ${STEPS.length}`;
       steps.push({ ...step, start: length / context.sampleRate });
-      await new Promise((resolve) => setTimeout(resolve, STEP_SECONDS * 1000));
+      const upcoming = i + 1 < planned.length ? 'Next' : 'Done';
+      for (let left = STEP_SECONDS; left > 0; left--) {
+        countEl.textContent = `${i + 1} of ${planned.length}. ${upcoming} in ${left}`;
+        await oneSecond(signal);
+      }
     }
     const audio = await toBase64(new Blob(chunks as BlobPart[]));
-    const settings = stream.getAudioTracks().map((track) => ({ label: track.label, ...track.getSettings() }));
-    save({ sampleRate: context.sampleRate, settings, steps, float32: audio });
+    const file = `flashnote-${instrument.id}.json.gz`;
+    await save(file, { instrument: instrument.id, sampleRate: context.sampleRate, steps, int16: audio });
+    return file;
   } finally {
     stream.getTracks().forEach((track) => track.stop());
     await context.close();
   }
+}
+
+function oneSecond(signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    setTimeout(resolve, 1000);
+    signal.addEventListener('abort', () => reject(signal.reason));
+  });
+}
+
+function toInt16(samples: Float32Array): Int16Array {
+  return Int16Array.from(samples, (sample) => Math.max(-1, Math.min(1, sample)) * 32767);
 }
 
 function toBase64(blob: Blob): Promise<string> {
@@ -70,22 +96,52 @@ function toBase64(blob: Blob): Promise<string> {
   });
 }
 
-function save(take: object): void {
+async function save(file: string, take: object): Promise<void> {
+  const json = new Blob([JSON.stringify(take)]).stream();
+  const zipped = await new Response(json.pipeThrough(new CompressionStream('gzip'))).blob();
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(take)], { type: 'application/json' }));
-  link.download = 'flashnote-recording.json';
+  link.href = URL.createObjectURL(zipped);
+  link.download = file;
   link.click();
 }
 
+function chosenInstrument(): Instrument {
+  return INSTRUMENTS.find(({ id }) => id === instrumentEl.value)!;
+}
+
+function showSteps(): void {
+  stepsEl.replaceChildren(
+    ...stepsFor(chosenInstrument()).map(({ text }) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }),
+  );
+}
+
+instrumentEl.append(...INSTRUMENTS.map(({ name, id }) => new Option(name, id)));
+instrumentEl.addEventListener('change', showSteps);
+showSteps();
+
 startEl.addEventListener('click', async () => {
-  startEl.disabled = true;
+  if (recording) return recording.abort();
+  recording = new AbortController();
+  startEl.textContent = 'Stop recording';
+  startEl.className = 'recording';
+  instrumentEl.disabled = true;
   try {
-    await record();
-    stepEl.textContent = 'Done. Saved flashnote-recording.json to your downloads.';
+    const file = await record(chosenInstrument(), recording.signal);
+    stepEl.textContent = `Done. Saved ${file} to your downloads.`;
   } catch (error) {
-    console.error(error);
-    stepEl.textContent = `Recording failed: ${error}`;
+    if (recording.signal.aborted) stepEl.textContent = 'Stopped. Nothing was saved.';
+    else {
+      console.error(error);
+      stepEl.textContent = `Recording failed: ${error}`;
+    }
   }
+  recording = undefined;
   countEl.textContent = '';
-  startEl.disabled = false;
+  startEl.textContent = 'Start recording';
+  startEl.className = '';
+  instrumentEl.disabled = false;
 });

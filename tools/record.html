@@ -6,14 +6,40 @@
     <title>Flashnote: microphone test</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/src/style.css" />
+    <style>
+      /* Keeps the button in place when recording starts. */
+      #count {
+        min-height: 1lh;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+      }
+
+      #start {
+        border-color: var(--ink);
+        background: var(--ink);
+        color: var(--surface);
+      }
+
+      #start.recording {
+        border-color: var(--rust);
+        background: var(--rust);
+        color: white;
+      }
+    </style>
   </head>
   <body>
     <main>
       <h1>Microphone test</h1>
-      <p>Records about 40 seconds of playing and saves it as a file on this computer. Nothing is uploaded.</p>
-      <h2 id="step" role="status">Have your mandolin ready.</h2>
+      <p>Records about a minute of playing and saves it as a file on this computer. Nothing is uploaded.</p>
+      <h2 id="step" role="status">Pluck each note once, and let it ring.</h2>
       <p id="count"></p>
+      <p>
+        <label for="instrument">Instrument</label>
+        <select id="instrument"></select>
+      </p>
       <button id="start" type="button">Start recording</button>
+      <h2>Steps</h2>
+      <ol id="steps"></ol>
     </main>
     <script type="module" src="/tools/record.ts"></script>
   </body>

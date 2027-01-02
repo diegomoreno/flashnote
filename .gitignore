@@ -41,7 +41,8 @@ node_modules
 dist
 
 ### Microphone test recordings ###
-flashnote-recording*.json
+flashnote-*.json.gz
+*.wav
 
 ### Playwright ###
 test-results

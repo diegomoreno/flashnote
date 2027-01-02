@@ -5,6 +5,7 @@ import { noteSets } from './sets';
 
 // A guitar, to check that nothing depends on the mandolin's strings or range.
 const guitar = createInstrument({
+  id: 'guitar',
   name: 'Guitar',
   strings: [
     { name: 'high E', midi: 64 },
