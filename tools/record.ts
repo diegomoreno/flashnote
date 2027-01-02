@@ -120,6 +120,7 @@ startEl.addEventListener('click', async () => {
   if (recording) return recording.abort();
   recording = new AbortController();
   startEl.textContent = 'Stop recording';
+  startEl.className = 'recording';
   instrumentEl.disabled = true;
   try {
     const file = await record(chosenInstrument(), recording.signal);
@@ -134,5 +135,6 @@ startEl.addEventListener('click', async () => {
   recording = undefined;
   countEl.textContent = '';
   startEl.textContent = 'Start recording';
+  startEl.className = '';
   instrumentEl.disabled = false;
 });
