@@ -19,7 +19,6 @@ function stepsFor({ strings, lastFret }: Instrument): Step[] {
     ...fromBottom.map(({ name, midi }) => ({ text: `Open ${name} string`, midi })),
     ...fromBottom.map(({ name, midi }) => ({ text: `${name} string, fret ${lastFret}`, midi: midi + lastFret })),
     ...fromBottom.map(({ name, midi }) => ({ text: `Open ${name} string, softly`, midi })),
-    { text: 'Every open string, one after another, without muting', midi: null },
   ];
 }
 
