@@ -1,4 +1,4 @@
-// Development page for tuning note detection: records a guided take to a JSON file.
+// Development page for tuning note detection: records a guided take to a compressed JSON file.
 // It isn't part of the production build.
 import type { Instrument } from '../src/instrument';
 import { INSTRUMENTS } from '../src/instruments';
@@ -43,10 +43,10 @@ async function record(instrument: Instrument): Promise<string> {
   try {
     await context.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })));
     const tap = new AudioWorkletNode(context, 'tap');
-    const chunks: Float32Array[] = [];
+    const chunks: Int16Array[] = [];
     let length = 0;
     tap.port.onmessage = ({ data }: MessageEvent<Float32Array>) => {
-      chunks.push(data);
+      chunks.push(toInt16(data));
       length += data.length;
     };
     // The worklet outputs silence, but only runs while connected.
@@ -61,14 +61,17 @@ async function record(instrument: Instrument): Promise<string> {
       await new Promise((resolve) => setTimeout(resolve, STEP_SECONDS * 1000));
     }
     const audio = await toBase64(new Blob(chunks as BlobPart[]));
-    const settings = stream.getAudioTracks().map((track) => ({ label: track.label, ...track.getSettings() }));
-    const file = `flashnote-${instrument.id}.json`;
-    save(file, { instrument: instrument.id, sampleRate: context.sampleRate, settings, steps, float32: audio });
+    const file = `flashnote-${instrument.id}.json.gz`;
+    await save(file, { instrument: instrument.id, sampleRate: context.sampleRate, steps, int16: audio });
     return file;
   } finally {
     stream.getTracks().forEach((track) => track.stop());
     await context.close();
   }
+}
+
+function toInt16(samples: Float32Array): Int16Array {
+  return Int16Array.from(samples, (sample) => Math.max(-1, Math.min(1, sample)) * 32767);
 }
 
 function toBase64(blob: Blob): Promise<string> {
@@ -80,9 +83,11 @@ function toBase64(blob: Blob): Promise<string> {
   });
 }
 
-function save(file: string, take: object): void {
+async function save(file: string, take: object): Promise<void> {
+  const json = new Blob([JSON.stringify(take)]).stream();
+  const zipped = await new Response(json.pipeThrough(new CompressionStream('gzip'))).blob();
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([JSON.stringify(take)], { type: 'application/json' }));
+  link.href = URL.createObjectURL(zipped);
   link.download = file;
   link.click();
 }

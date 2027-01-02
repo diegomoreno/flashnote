@@ -63,7 +63,7 @@ delete localStorage['flashnote.showAnswer'] // turn off
 Run `npm run dev`, open `/tools/record.html`, choose your instrument and follow the steps. Then replay the file to see which notes `src/mic.ts` hears in each step:
 
 ```sh
-npm run replay -- ~/Downloads/flashnote-mandolin.json
+npm run replay -- ~/Downloads/flashnote-mandolin.json.gz
 ```
 
 Every instrument shares the settings in `src/mic.ts`. If you change them, replay a recording of each instrument to check that it still works.
