@@ -14,6 +14,8 @@ export interface Place {
 }
 
 export interface Instrument {
+  /** Saved in recordings, so it can't change. */
+  id: string;
   name: string;
   /** Highest first. */
   strings: InstrumentString[];
@@ -26,6 +28,7 @@ export interface Instrument {
 }
 
 interface InstrumentOptions {
+  id: string;
   name: string;
   /** Highest first. */
   strings: InstrumentString[];
@@ -33,7 +36,7 @@ interface InstrumentOptions {
   lastFret: number;
 }
 
-export function createInstrument({ name, strings, lastFret }: InstrumentOptions): Instrument {
+export function createInstrument({ id, name, strings, lastFret }: InstrumentOptions): Instrument {
   const lowest = strings.at(-1)!.midi;
   const highest = strings[0].midi + lastFret;
 
@@ -48,7 +51,7 @@ export function createInstrument({ name, strings, lastFret }: InstrumentOptions)
       .filter((note) => toMidi(note) >= lowest && toMidi(note) <= highest);
   }
 
-  return { name, strings, lowest, highest, lastFret, notes };
+  return { id, name, strings, lowest, highest, lastFret, notes };
 }
 
 /** Where to play a note: on the named string, or else at its lowest fret. */

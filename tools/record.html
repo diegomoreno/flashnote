@@ -10,9 +10,13 @@
   <body>
     <main>
       <h1>Microphone test</h1>
-      <p>Records about 40 seconds of playing and saves it as a file on this computer. Nothing is uploaded.</p>
-      <h2 id="step" role="status">Have your mandolin ready.</h2>
+      <p>Records about a minute of playing and saves it as a file on this computer. Nothing is uploaded.</p>
+      <h2 id="step" role="status">Pluck each note once, and let it ring.</h2>
       <p id="count"></p>
+      <p>
+        <label for="instrument">Instrument</label>
+        <select id="instrument"></select>
+      </p>
       <button id="start" type="button">Start recording</button>
     </main>
     <script type="module" src="/tools/record.ts"></script>

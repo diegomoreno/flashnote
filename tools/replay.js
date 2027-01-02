@@ -13,16 +13,18 @@ const server = await createServer({
   logLevel: 'error',
 });
 const { createPluckDetector, FRAME_SIZE } = await server.ssrLoadModule('/src/mic.ts');
-const { mandolin } = await server.ssrLoadModule('/src/instruments/mandolin.ts');
+const { INSTRUMENTS } = await server.ssrLoadModule('/src/instruments/index.ts');
 const { midiName } = await server.ssrLoadModule('/src/note.ts');
 
 for (const file of process.argv.slice(2)) {
-  /** @type {{ sampleRate: number, steps: Step[], float32: string }} */
-  const { sampleRate, steps, float32 } = JSON.parse(await readFile(file, 'utf8'));
+  /** @type {{ instrument: string, sampleRate: number, steps: Step[], float32: string }} */
+  const { instrument, sampleRate, steps, float32 } = JSON.parse(await readFile(file, 'utf8'));
   const samples = new Float32Array(new Uint8Array(Buffer.from(float32, 'base64')).buffer);
   /** @type {string[][]} */
   const heard = steps.map(() => []);
-  const detectPluck = createPluckDetector(mandolin);
+  const detectPluck = createPluckDetector(
+    INSTRUMENTS.find((/** @type {{ id: string }} */ { id }) => id === instrument),
+  );
   for (let end = FRAME_SIZE; end <= samples.length; end += sampleRate / FRAMES_PER_SECOND) {
     const last = Math.floor(end);
     const seconds = last / sampleRate;

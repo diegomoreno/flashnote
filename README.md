@@ -37,7 +37,7 @@ Before you change how the app looks, read the [style guide](STYLE_GUIDE.md).
 
 ### Add an instrument
 
-Mandolin is the only instrument so far. Each one is described by its name, its strings and the last fret to practice, as in `src/instruments/mandolin.ts`. `src/main.ts` chooses which one the app uses.
+Mandolin is the only instrument so far. Each one is described by its name, its strings and the last fret to practice, as in `src/instruments/mandolin.ts`, and listed in `src/instruments/index.ts`. `src/main.ts` chooses which one the app uses.
 
 Some parts still assume a mandolin. Before you add another instrument, check:
 
@@ -46,7 +46,7 @@ Some parts still assume a mandolin. Before you add another instrument, check:
 - **Tab and positions** (`src/instrument.ts`): every instrument is expected to have frets, with its strings in order of pitch. Violin, piano and high-G ukulele don't fit.
 - **Practice sets** (`src/sets.ts`): the keys are always G, D and A, and `src/quiz.ts` only offers sharps in a key.
 - **Shortcuts** (`src/main.ts`): Find It expects one-letter string names and frets up to 9.
-- **Microphone** (`src/mic.ts`): it's tuned for a mandolin. Lower notes may need a larger `FRAME_SIZE`. The recording and replay tools are for mandolin too.
+- **Microphone** (`src/mic.ts`): record the real instrument and replay it to see whether the app hears the right notes, as in [Tune the note detection](#tune-the-note-detection). Notes below D3 may need a larger `FRAME_SIZE`.
 - **Sound** (`src/sound.ts`): it imitates a mandolin's paired strings.
 
 ### Show the answer while testing
@@ -60,8 +60,10 @@ delete localStorage['flashnote.showAnswer'] // turn off
 
 ### Tune the note detection
 
-Run `npm run dev`, open `/tools/record.html` and follow the steps to record your mandolin. Then replay the file to see which notes `src/mic.ts` hears in each step:
+Run `npm run dev`, open `/tools/record.html`, choose your instrument and follow the steps. Then replay the file to see which notes `src/mic.ts` hears in each step:
 
 ```sh
-npm run replay -- ~/Downloads/flashnote-recording.json
+npm run replay -- ~/Downloads/flashnote-mandolin.json
 ```
+
+Every instrument shares the settings in `src/mic.ts`. If you change them, replay a recording of each instrument to check that it still works.

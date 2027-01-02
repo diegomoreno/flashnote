@@ -1,6 +1,7 @@
 import { createInstrument } from '../instrument';
 
 export const mandolin = createInstrument({
+  id: 'mandolin',
   name: 'Mandolin',
   strings: [
     { name: 'E', midi: 76 },
