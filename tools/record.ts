@@ -36,8 +36,10 @@ const countEl = document.querySelector<HTMLParagraphElement>('#count')!;
 const startEl = document.querySelector<HTMLButtonElement>('#start')!;
 const stepsEl = document.querySelector<HTMLOListElement>('#steps')!;
 
-/** Returns the saved file's name. */
-async function record(instrument: Instrument): Promise<string> {
+let recording: AbortController | undefined;
+
+/** Returns the saved file's name. Rejects without saving if the signal aborts. */
+async function record(instrument: Instrument, signal: AbortSignal): Promise<string> {
   const stream = await openMic();
   const context = new AudioContext();
   try {
@@ -55,10 +57,14 @@ async function record(instrument: Instrument): Promise<string> {
     const planned = stepsFor(instrument);
     const steps = [];
     for (const [i, step] of planned.entries()) {
+      signal.throwIfAborted();
       stepEl.textContent = step.text;
       countEl.textContent = `${i + 1} of ${planned.length}`;
       steps.push({ ...step, start: length / context.sampleRate });
-      await new Promise((resolve) => setTimeout(resolve, STEP_SECONDS * 1000));
+      await new Promise((resolve, reject) => {
+        setTimeout(resolve, STEP_SECONDS * 1000);
+        signal.addEventListener('abort', () => reject(signal.reason));
+      });
     }
     const audio = await toBase64(new Blob(chunks as BlobPart[]));
     const file = `flashnote-${instrument.id}.json.gz`;
@@ -111,14 +117,22 @@ instrumentEl.addEventListener('change', showSteps);
 showSteps();
 
 startEl.addEventListener('click', async () => {
-  startEl.disabled = instrumentEl.disabled = true;
+  if (recording) return recording.abort();
+  recording = new AbortController();
+  startEl.textContent = 'Stop recording';
+  instrumentEl.disabled = true;
   try {
-    const file = await record(chosenInstrument());
+    const file = await record(chosenInstrument(), recording.signal);
     stepEl.textContent = `Done. Saved ${file} to your downloads.`;
   } catch (error) {
-    console.error(error);
-    stepEl.textContent = `Recording failed: ${error}`;
+    if (recording.signal.aborted) stepEl.textContent = 'Stopped. Nothing was saved.';
+    else {
+      console.error(error);
+      stepEl.textContent = `Recording failed: ${error}`;
+    }
   }
+  recording = undefined;
   countEl.textContent = '';
-  startEl.disabled = instrumentEl.disabled = false;
+  startEl.textContent = 'Start recording';
+  instrumentEl.disabled = false;
 });
