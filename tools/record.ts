@@ -57,14 +57,13 @@ async function record(instrument: Instrument, signal: AbortSignal): Promise<stri
     const planned = stepsFor(instrument);
     const steps = [];
     for (const [i, step] of planned.entries()) {
-      signal.throwIfAborted();
       stepEl.textContent = step.text;
-      countEl.textContent = `${i + 1} of ${planned.length}`;
       steps.push({ ...step, start: length / context.sampleRate });
-      await new Promise((resolve, reject) => {
-        setTimeout(resolve, STEP_SECONDS * 1000);
-        signal.addEventListener('abort', () => reject(signal.reason));
-      });
+      const upcoming = i + 1 < planned.length ? 'Next' : 'Done';
+      for (let left = STEP_SECONDS; left > 0; left--) {
+        countEl.textContent = `${i + 1} of ${planned.length}. ${upcoming} in ${left}`;
+        await oneSecond(signal);
+      }
     }
     const audio = await toBase64(new Blob(chunks as BlobPart[]));
     const file = `flashnote-${instrument.id}.json.gz`;
@@ -74,6 +73,14 @@ async function record(instrument: Instrument, signal: AbortSignal): Promise<stri
     stream.getTracks().forEach((track) => track.stop());
     await context.close();
   }
+}
+
+function oneSecond(signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    setTimeout(resolve, 1000);
+    signal.addEventListener('abort', () => reject(signal.reason));
+  });
 }
 
 function toInt16(samples: Float32Array): Int16Array {
