@@ -34,6 +34,7 @@ const instrumentEl = document.querySelector<HTMLSelectElement>('#instrument')!;
 const stepEl = document.querySelector<HTMLHeadingElement>('#step')!;
 const countEl = document.querySelector<HTMLParagraphElement>('#count')!;
 const startEl = document.querySelector<HTMLButtonElement>('#start')!;
+const stepsEl = document.querySelector<HTMLOListElement>('#steps')!;
 
 /** Returns the saved file's name. */
 async function record(instrument: Instrument): Promise<string> {
@@ -91,12 +92,28 @@ async function save(file: string, take: object): Promise<void> {
   link.click();
 }
 
+function chosenInstrument(): Instrument {
+  return INSTRUMENTS.find(({ id }) => id === instrumentEl.value)!;
+}
+
+function showSteps(): void {
+  stepsEl.replaceChildren(
+    ...stepsFor(chosenInstrument()).map(({ text }) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    }),
+  );
+}
+
 instrumentEl.append(...INSTRUMENTS.map(({ name, id }) => new Option(name, id)));
+instrumentEl.addEventListener('change', showSteps);
+showSteps();
 
 startEl.addEventListener('click', async () => {
   startEl.disabled = instrumentEl.disabled = true;
   try {
-    const file = await record(INSTRUMENTS.find(({ id }) => id === instrumentEl.value)!);
+    const file = await record(chosenInstrument());
     stepEl.textContent = `Done. Saved ${file} to your downloads.`;
   } catch (error) {
     console.error(error);
