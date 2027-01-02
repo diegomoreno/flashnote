@@ -66,4 +66,10 @@ Run `npm run dev`, open `/tools/record.html`, choose your instrument and follow 
 npm run replay -- ~/Downloads/flashnote-mandolin.json.gz
 ```
 
-Every instrument shares the settings in `src/mic.ts`. If you change them, replay a recording of each instrument to check that it still works.
+Every instrument shares the settings in `src/mic.ts`. If you change them, replay a recording of each instrument to check that it still works. `tools/recordings` has the ones made so far.
+
+To listen to a recording, convert it to a WAV file, which is saved next to it. Do this before you add one to the repo, in case it picked up someone talking:
+
+```sh
+npm run wav -- ~/Downloads/flashnote-mandolin.json.gz
+```
